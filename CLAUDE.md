@@ -5348,3 +5348,72 @@ Full run 19-Nov: 41 runs, 38 pass, 1 fail (tooltip bug), 2 skipped. The Emergenc
 - QueryLogs Q1–Q8 (Q6 closed; Q1–Q4, Q7, Q8 raised as Bugs 7–12); defect table: 3 Medium + 9 Low.
 - JIRA-format tickets for all 12 bugs: `~/Desktop/QA_Documents/Bug Evidence/JIRA_AccountStatement_RedesignUI.txt`.
 - Builder: `_builder_scripts/as_cases.py` + `build_as.py` (reuses `fu_lib.py`).
+
+## Requirements — Child Pause: Future Date for override agents (`ServiceRequest_PauseTest.java`, 2026-11-20)
+
+**Production bug fix to verify (user, 2026-11-20).** An agent with `Override_Customer_Request_Policies` must be able to
+pick a Child Pause From date up to **30 days** in the future in the calendar. The old behaviour was 9 days.
+
+- Verifying user: Jaydeep Kar (EP-16943, Team Lead, role Parent Support). He has the right via his ROLE (group
+  Customer Support).
+- Active children supplied by the user: 73631, 73957, 74146, 74239, 74255, 74311.
+
+### Confirmed live (2026-11-20, server date Nov 20)
+
+- **Calendar:** Account Statement → Service Request → Child Pause.
+  - From = pickadate `#frm-child-pause #breakFrom`: **min 2026-10-30 (today − 21), max 2026-11-29 (today + 9)**. To
+    (`#breakTo`) has no min/max.
+  - **Fix NOT working on test:** today + 30 (Dec 20) is disabled; 30-Nov onwards greyed out. The same holds for 73631
+    and 74255.
+  - JIRA retest comment: `~/Desktop/QA_Documents/Bug Evidence/JIRA_ChildPause_FutureDate30Days_Retest.txt` +
+    `ChildPause_FutureDate30Days/`.
+- **`setPauseFromDate()` / `setPauseToDate()` inject the value by JS (`setDateByJs`) and do NOT respect the
+  calendar.** The picker keeps its own (capped) value, and that is what gets saved:
+  - Every normal pause typed for Dec 2026 / Jan 2027 was saved as **Nov 29 → Dec 28** (From = calendar max, To = +29).
+    Seen on 67336, 64087, 64568, 65189, 66197, 55501, 73631, 74146; 74239 was submitted with those dates directly.
+  - Exception pauses use a wider range. A 90-day exception (Dec 1 → Feb 28) is saved as three 30-day Pending requests
+    (55104, 51983, 73957). Dec 2 → Jan 1 is saved as Pause Dec 2–31 + "Leaves" Jan 1–2 (53603).
+  - So the old suite's "registered successfully" results do NOT prove the intended dates. Tests that need exact dates
+    must drive the real picker (click day cells), as Withdraw Child does.
+- **Customer Requests grid columns:** CHILD NAME | REQUEST TYPE ("Child Pause" / "Leaves") | REQUEST STATUS | APPROVAL
+  STATUS | CENTER NAME | (hidden) | WEF DATE | END DATE | (hidden) | SUPPORT EXECUTIVE | CREATED BY | ACTIONS (CANCEL,
+  PROCESSING DETAILS). Dates are shown as "Nov 29, 2026".
+- **Messages:**
+  - Normal pause > 30 days, and end-before-start: "Maximum Pause can be apply for 30 days" (wrong message for
+    end-before-start).
+  - Exception > 90 days: "Maximum Pause can be apply for 90 days".
+  - Success: "A Pause request has been registered successfully." / "An Exception Pause request has been registered
+    successfully."
+  - The confirm "Do you want to send Child Pause request?" appears even for invalid dates.
+
+### Tests
+
+- Old dates (Jun–Aug 2026, now past) were moved +6 months to Dec 2026 – Mar 2027. Run: 20/21 passed;
+  `sc014_tc003` failed on the Submit button timing.
+- **New `sc015_tc006_overrideAgentCalendarAllows30DaysFuture`:** reads the real picker
+  (`Regular_ServiceRequests.getPauseFromDateLimit()` / `isPauseFromDateSelectable()`). It FAILS until the fix is
+  deployed: "max is 2026-11-29".
+- **New `sc015_tc001`–`tc005`:**
+  - Results: TC003, TC004, TC005 pass; TC001 fails (saved dates Nov 29–Dec 28 ≠ typed Dec 1–30); TC002 skipped
+    (depends on TC001).
+  - TC004 passes only on "Pending" — its typed Jan 1–20 Leave was actually saved as a Nov 29–Dec 28 Child Pause.
+  - TC005 = pause from the calendar max date.
+- **Data created on 20-Nov:** Pending pause requests on 67336, 64087, 64568, 65189, 66197, 55501, 55104, 51983, 53603,
+  73631, 73957, 74146, 74239. Unused: 74255, 74311.
+
+### Retest 2026-11-23 — FIX VERIFIED (server date Nov 23)
+
+- **Calendar fixed:** Jaydeep Kar, child 74508 — From picker min 2026-11-02, **max 2026-12-23 (today + 30)**; Dec 23
+  selectable, Dec 24 onward disabled. `sc015_tc006` PASSED (also on 73631). Evidence:
+  `~/Desktop/QA_Documents/Bug Evidence/ChildPause_OverrideAgent30DayCalendar/` (screenshot + limits note).
+  Not yet checked: that a user WITHOUT `Override_Customer_Request_Policies` still gets the shorter limit.
+- **Cleanup before the re-run:** the 20 Pending pause / leave requests of 20-Nov were cancelled from Recent Customer
+  Requests (`button.cancel_pause` → native confirm "Are you sure you want to cancel Child Pause request?" / "…Leaves
+  request?"; no modal). A first run without the cleanup failed every save with "Invalid Request: Pause record already
+  exists. Please cancel or modify it."
+- **Re-run: 24/27 passed.** All SC015 cases pass now that the calendar allows Dec dates. The 3 failures were
+  environmental: sc001_tc004 (policy notification "QA PARITY FIXTURE DO NOT DELETE" over the page), sc001_tc005 and
+  sc014_tc003 (session back on Rakesh — no Child Pause button — and the server clock moved to Nov 18 mid-run).
+- The re-run created new Pending pause / leave requests on the suite's 13 children; cancel them the same way before the
+  next run. Spare Active children from the user (2026-11-23): 74508 (used read-only), 74540, 74550, 74563.
+- UI: "Maximum Pause can be apply for 30 days" (grammar). Query: the From picker allows 21 days back (min today − 21).

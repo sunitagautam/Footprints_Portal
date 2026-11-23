@@ -30,6 +30,12 @@
                     <include name="sc014_tc002_noExceptionFlag45DaysBlocked"/>
                     <include name="sc014_tc003_exceptionInvalidDateRange"/>
                     <include name="sc014_tc005_cancelOnExceptionPopup"/>
+                    <include name="sc015_tc001_futurePauseListedPending"/>
+                    <include name="sc015_tc002_secondPauseWithin60DaysBlocked"/>
+                    <include name="sc015_tc003_futureExceptionPauseListed"/>
+                    <include name="sc015_tc004_futureLeaveListed"/>
+                    <include name="sc015_tc005_pauseOnCalendarMaxDateAccepted"/>
+                    <include name="sc015_tc006_overrideAgentCalendarAllows30DaysFuture"/>
                 </methods>
             </class>
         </classes>

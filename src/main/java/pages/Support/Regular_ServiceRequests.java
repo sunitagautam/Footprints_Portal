@@ -1483,4 +1483,30 @@ public class Regular_ServiceRequests {
         System.out.println("✅ Date set (Pickaday): " + date);
         Thread.sleep(600);
     }
+
+    // ═══════════════════════════════════════════════
+    // CHILD PAUSE — real From-date calendar limits (pickadate on #frm-child-pause #breakFrom).
+    // setPauseFromDate() injects the value by JS, so it never checks the calendar; these read the
+    // picker's own min / max (added 2026-11-20 for the "future date up to 30 days for agents with
+    // Override_Customer_Request_Policies" fix).
+    // ═══════════════════════════════════════════════
+    /** "min" or "max" of the Child Pause From-date picker as yyyy-MM-dd ("" when not set). */
+    public String getPauseFromDateLimit(String which) {
+        Object v = ((JavascriptExecutor) driver).executeScript(
+                "var p=jQuery('#frm-child-pause #breakFrom').pickadate('picker');" +
+                        "var d=p.get(arguments[0]); return d && d.obj ? p.get(arguments[0],'yyyy-mm-dd') : '';", which);
+        return v == null ? "" : String.valueOf(v);
+    }
+
+    /** True when the From-date calendar lets the user pick the given yyyy-MM-dd date. */
+    public boolean isPauseFromDateSelectable(String isoDate) {
+        Object v = ((JavascriptExecutor) driver).executeScript(
+                "var p=jQuery('#frm-child-pause #breakFrom').pickadate('picker');" +
+                        "var a=arguments[0].split('-'); var d=new Date(+a[0], +a[1]-1, +a[2]);" +
+                        "var min=p.get('min'), max=p.get('max');" +
+                        "if (min && min.obj && d < min.obj) return false; if (max && max.obj && d > max.obj) return false;" +
+                        "return !p.get('disable').some(function(x){ return x instanceof Date ? x.getTime()==d.getTime() : false; });",
+                isoDate);
+        return Boolean.TRUE.equals(v);
+    }
 }

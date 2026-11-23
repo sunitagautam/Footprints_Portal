@@ -10,6 +10,7 @@ import org.testng.annotations.Test;
 import pages.Navigations;
 import pages.Settings.SystemLogs.UserRightsPage;
 import pages.Support.FinancialReports.AccountStatementPage;
+import pages.Support.RecentCustomerRequestsPage;
 import pages.Support.Regular_ServiceRequests;
 import utils.BaseTest;
 
@@ -23,32 +24,44 @@ public class ServiceRequest_PauseTest extends BaseTest {
     private static final String INACTIVE_CHILD_ID = "69553"; // inactive / paused child
 
     // Unique children for positive-submission tests (each must have no pending pause)
-    private static final String CHILD_TC001 = "67336"; // SC001_TC001: Jun 1–30
-    private static final String CHILD_TC002 = "64087"; // SC001_TC002: Jul 1–31
-    private static final String CHILD_TC004 = "64568"; // SC001_TC004: Jun 15–Jul 14
-    private static final String CHILD_TC005 = "65189"; // SC001_TC005: Jul 1–20 Leave
-    private static final String CHILD_TC006 = "66197"; // SC001_TC006: Jul 1–29 Leave
-    private static final String CHILD_TC008_2 = "55501"; // SC008_TC002: Jul 5 (1-day Leave)
-    private static final String CHILD_TC010_1 = "55104"; // SC010_TC001: Jun 1–Aug 29 exception
-    private static final String CHILD_TC010_3 = "51983"; // SC010_TC003: Jun 1–Aug 29 exception boundary
-    private static final String CHILD_TC010_4 = "53603"; // SC010_TC004: Jun 2–Jul 2 exception
+    private static final String CHILD_TC001 = "67336"; // SC001_TC001: Dec 1–30
+    private static final String CHILD_TC002 = "64087"; // SC001_TC002: Jan 1–31
+    private static final String CHILD_TC004 = "64568"; // SC001_TC004: Dec 15–Jan 13
+    private static final String CHILD_TC005 = "65189"; // SC001_TC005: Jan 1–20 Leave
+    private static final String CHILD_TC006 = "66197"; // SC001_TC006: Jan 1–29 Leave
+    private static final String CHILD_TC008_2 = "55501"; // SC008_TC002: Jan 5 (1-day Leave)
+    private static final String CHILD_TC010_1 = "55104"; // SC010_TC001: Dec 1–Feb 28 exception
+    private static final String CHILD_TC010_3 = "51983"; // SC010_TC003: Dec 1–Feb 28 exception boundary
+    private static final String CHILD_TC010_4 = "53603"; // SC010_TC004: Dec 2–Jan 1 exception
 
     private static final String SERVICE_TYPE = "Child Pause";
 
+    // Future-date checks on active children supplied by the user (2026-11-20); override with -D…
+    private static final String FD_CHILD_PAUSE = System.getProperty("fdPauseChild", "73631");       // Dec 1–30, then 2nd pause within 60 days
+    private static final String FD_CHILD_EXCEPTION = System.getProperty("fdExceptionChild", "73957"); // exception Dec 1–Feb 28
+    private static final String FD_CHILD_LEAVE = System.getProperty("fdLeaveChild", "74146");         // Leave Jan 1–20
+    private static final String FD_CHILD_TOMORROW = System.getProperty("fdTomorrowChild", "74239");   // pause from the calendar max date
+
     // Pause date constants (ISO format)
-    private static final String JUN_01 = "2026-06-01";
-    private static final String JUN_02 = "2026-06-02";
-    private static final String JUN_15 = "2026-06-15";
-    private static final String JUN_30 = "2026-06-30";
-    private static final String JUL_01 = "2026-07-01";
-    private static final String JUL_02 = "2026-07-02";
-    private static final String JUL_14 = "2026-07-14";
-    private static final String JUL_20 = "2026-07-20";
-    private static final String JUL_29 = "2026-07-29";
-    private static final String JUL_31 = "2026-07-31";
-    private static final String AUG_01 = "2026-08-01";
-    private static final String AUG_29 = "2026-08-29";
-    private static final String AUG_30 = "2026-08-30";
+    // Future dates (moved +6 months on 2026-11-20: the Jun–Aug 2026 dates had become past dates, so positive cases were
+    // rejected as past and negative cases passed for the wrong reason). Each case keeps its original length / shape.
+    private static final String DEC_01 = "2026-12-01";
+    private static final String DEC_02 = "2026-12-02";
+    private static final String DEC_15 = "2026-12-15";
+    private static final String DEC_30 = "2026-12-30";
+    private static final String JAN_01 = "2027-01-01";
+    private static final String JAN_02 = "2027-01-02";
+    private static final String JAN_05 = "2027-01-05";
+    private static final String JAN_10 = "2027-01-10";
+    private static final String JAN_13 = "2027-01-13";   // Dec 15–Jan 13 = 30 days (was Jun 15–Jul 14)
+    private static final String JAN_14 = "2027-01-14";   // Dec 1–Jan 14 = 45 days (was Jun 1–Jul 15)
+    private static final String JAN_15 = "2027-01-15";
+    private static final String JAN_20 = "2027-01-20";
+    private static final String JAN_29 = "2027-01-29";
+    private static final String JAN_31 = "2027-01-31";
+    private static final String FEB_01 = "2027-02-01";
+    private static final String FEB_28 = "2027-02-28";   // Dec 1–Feb 28 = 90 days (was Jun 1–Aug 29)
+    private static final String MAR_01 = "2027-03-01";   // Dec 1–Mar 1 = 91 days (was Jun 1–Aug 30)
 
     Regular_ServiceRequests serviceRequestPage;
     AccountStatementPage accountStatementPage;
@@ -197,7 +210,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC001 — 30-day same-month pause allowed
-    // Data: From Jun 1 | To Jun 30 | Reason: Medical
+    // Data: From Dec 1 | To Dec 30 | Reason: Medical
     // ═══════════════════════════════════════════════
     @Test(priority = 1,
             description = "SC001_TC001 — 30-day same-month pause accepted")
@@ -206,8 +219,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC001_TC001 — 30-day same-month pause", true);
 
         openPauseForm(CHILD_TC001);
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(JUN_30);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(DEC_30);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -228,17 +241,17 @@ public class ServiceRequest_PauseTest extends BaseTest {
     }
 
     // ═══════════════════════════════════════════════
-    // SC001_TC002 — 31-day full calendar month allowed (Jul 1–31)
+    // SC001_TC002 — 31-day full calendar month allowed (Jan 1–31)
     // ═══════════════════════════════════════════════
     @Test(priority = 2,
-            description = "SC001_TC002 — 31-day full July pause accepted")
+            description = "SC001_TC002 — 31-day full January pause accepted")
     public void sc001_tc002_valid31DayFullMonthMay()
             throws InterruptedException {
-        Reporter.log("▶ SC001_TC002 — 31-day full July pause", true);
+        Reporter.log("▶ SC001_TC002 — 31-day full January pause", true);
 
         openPauseForm(CHILD_TC002);
-        serviceRequestPage.setPauseFromDate(JUL_01);
-        serviceRequestPage.setPauseToDate(JUL_31);
+        serviceRequestPage.setPauseFromDate(JAN_01);
+        serviceRequestPage.setPauseToDate(JAN_31);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -258,17 +271,17 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC003 — 31-day pause NOT starting on 1st is BLOCKED
-    // Data: Jul 2 – Aug 1 (31 days, invalid)
+    // Data: Jan 2 – Feb 1 (31 days, invalid)
     // ═══════════════════════════════════════════════
     @Test(priority = 3,
             description = "SC001_TC003 — 31-day pause not from 1st is rejected")
     public void sc001_tc003_invalid31DayNotFromFirst()
             throws InterruptedException {
-        Reporter.log("▶ SC001_TC003 — 31-day pause Jul 2–Aug 1 blocked", true);
+        Reporter.log("▶ SC001_TC003 — 31-day pause Jan 2–Feb 1 blocked", true);
 
         openPauseForm(REGULAR_CHILD_ID);
-        serviceRequestPage.setPauseFromDate(JUL_02);
-        serviceRequestPage.setPauseToDate(AUG_01);
+        serviceRequestPage.setPauseFromDate(JAN_02);
+        serviceRequestPage.setPauseToDate(FEB_01);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -289,17 +302,17 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC004 — Two-month 30-day pause allowed
-    // Data: Jun 15 – Jul 14
+    // Data: Dec 15 – Jan 13
     // ═══════════════════════════════════════════════
     @Test(priority = 4,
             description = "SC001_TC004 — Two-month 30-day pause accepted")
     public void sc001_tc004_twoMonth30DayPause()
             throws InterruptedException {
-        Reporter.log("▶ SC001_TC004 — Two-month pause Jun 15–Jul 14", true);
+        Reporter.log("▶ SC001_TC004 — Two-month pause Dec 15–Jan 13", true);
 
         openPauseForm(CHILD_TC004);
-        serviceRequestPage.setPauseFromDate(JUN_15);
-        serviceRequestPage.setPauseToDate(JUL_14);
+        serviceRequestPage.setPauseFromDate(DEC_15);
+        serviceRequestPage.setPauseToDate(JAN_13);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -319,7 +332,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC005 — Under 30 days treated as Leave
-    // Data: Jul 1 – Jul 20 (20 days)
+    // Data: Jan 1 – Jan 20 (20 days)
     // ═══════════════════════════════════════════════
     @Test(priority = 5,
             description = "SC001_TC005 — 20-day pause treated as Leave, submits")
@@ -328,8 +341,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC001_TC005 — 20-day pause (Leave), no 60-day rule", true);
 
         openPauseForm(CHILD_TC005);
-        serviceRequestPage.setPauseFromDate(JUL_01);
-        serviceRequestPage.setPauseToDate(JUL_20);
+        serviceRequestPage.setPauseFromDate(JAN_01);
+        serviceRequestPage.setPauseToDate(JAN_20);
         serviceRequestPage.enterPauseReason("Leave");
         serviceRequestPage.submitPause();
 
@@ -350,7 +363,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC006 — Exactly 29 days is a Leave
-    // Data: Jul 1 – Jul 29
+    // Data: Jan 1 – Jan 29
     // ═══════════════════════════════════════════════
     @Test(priority = 6,
             description = "SC001_TC006 — 29-day boundary treated as Leave")
@@ -359,8 +372,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC001_TC006 — 29-day pause (Leave boundary)", true);
 
         openPauseForm(CHILD_TC006);
-        serviceRequestPage.setPauseFromDate(JUL_01);
-        serviceRequestPage.setPauseToDate(JUL_29);
+        serviceRequestPage.setPauseFromDate(JAN_01);
+        serviceRequestPage.setPauseToDate(JAN_29);
         serviceRequestPage.enterPauseReason("Leave");
         serviceRequestPage.submitPause();
 
@@ -381,7 +394,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC001_TC007 — 60-day rule: pause blocked within 60 days of last pause
-    // Data: Child 66698 (recent pause), Jun 1 – Jun 30
+    // Data: Child 66698 (recent pause), Dec 1 – Dec 30
     // ═══════════════════════════════════════════════
     @Test(priority = 7,
             description = "SC001_TC007 — Pause blocked within 60 days of previous pause")
@@ -390,8 +403,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC001_TC007 — 60-day rule: pause within 60 days blocked", true);
 
         openPauseForm(CHILD_60DAY_RULE);
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(JUN_30);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(DEC_30);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -412,7 +425,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC008_TC001 — End date before start date: validation error
-    // Data: From Jul 15 | To Jul 10
+    // Data: From Jan 15 | To Jan 10
     // ═══════════════════════════════════════════════
     @Test(priority = 7,
             description = "SC008_TC001 — End before start shows validation error")
@@ -421,8 +434,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC008_TC001 — End date before start date", true);
 
         openPauseForm(REGULAR_CHILD_ID);
-        serviceRequestPage.setPauseFromDate("2026-07-15");
-        serviceRequestPage.setPauseToDate("2026-07-10");
+        serviceRequestPage.setPauseFromDate(JAN_15);
+        serviceRequestPage.setPauseToDate(JAN_10);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -444,7 +457,7 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC008_TC002 — 1-day pause treated as Leave
-    // Data: Jul 5 – Jul 5
+    // Data: Jan 5 – Jan 5
     // ═══════════════════════════════════════════════
     @Test(priority = 8,
             description = "SC008_TC002 — 1-day pause treated as Leave, submits")
@@ -453,8 +466,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC008_TC002 — 1-day pause (Leave)", true);
 
         openPauseForm(CHILD_TC008_2);
-        serviceRequestPage.setPauseFromDate("2026-07-05");
-        serviceRequestPage.setPauseToDate("2026-07-05");
+        serviceRequestPage.setPauseFromDate(JAN_05);
+        serviceRequestPage.setPauseToDate(JAN_05);
         serviceRequestPage.enterPauseReason("Leave");
         serviceRequestPage.submitPause();
 
@@ -483,8 +496,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC008_TC003 — Cancel on confirmation popup", true);
 
         openPauseForm(REGULAR_CHILD_ID);
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(JUN_30);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(DEC_30);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -510,8 +523,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC008_TC004 — Reason field blank", true);
 
         openPauseForm(REGULAR_CHILD_ID);
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(JUN_30);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(DEC_30);
         // Intentionally leave reason blank
         serviceRequestPage.submitPause();
 
@@ -573,8 +586,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Assert.assertTrue(serviceRequestPage.isTicketIdFieldEnabled(),
                 "❌ Ticket ID field not enabled after checking exception");
 
-        serviceRequestPage.setPauseFromDate(JUN_02);
-        serviceRequestPage.setPauseToDate(JUL_02);
+        serviceRequestPage.setPauseFromDate(DEC_02);
+        serviceRequestPage.setPauseToDate(JAN_02);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -596,19 +609,19 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC010_TC001 — Exception 90-day pause allowed
-    // Data: Jun 1 – Aug 29 (90 days), Exception checked, Ticket ID: TKT-001
+    // Data: Dec 1 – Feb 28 (90 days), Exception checked, Ticket ID: TKT-001
     // ═══════════════════════════════════════════════
     @Test(priority = 13,
             description = "SC010_TC001 — Exception 90-day pause accepted")
     public void sc010_tc001_exception90DayPauseAllowed()
             throws InterruptedException {
-        Reporter.log("▶ SC010_TC001 — Exception 90-day pause (Jun 1–Aug 29)", true);
+        Reporter.log("▶ SC010_TC001 — Exception 90-day pause (Dec 1–Feb 28)", true);
 
         openPauseForm(CHILD_TC010_1);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-001");
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(AUG_29);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(FEB_28);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -629,19 +642,19 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC010_TC002 — Exception 91-day pause BLOCKED
-    // Data: Jun 1 – Aug 30 (91 days)
+    // Data: Dec 1 – Mar 1 (91 days)
     // ═══════════════════════════════════════════════
     @Test(priority = 14,
             description = "SC010_TC002 — Exception 91-day pause blocked")
     public void sc010_tc002_exception91DayBlocked()
             throws InterruptedException {
-        Reporter.log("▶ SC010_TC002 — Exception 91-day pause (Jun 1–Aug 30) blocked", true);
+        Reporter.log("▶ SC010_TC002 — Exception 91-day pause (Dec 1–Mar 1) blocked", true);
 
         openPauseForm(REGULAR_CHILD_ID);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-002");
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(AUG_30);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(MAR_01);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -662,19 +675,19 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC010_TC003 — Exception exactly 90-day boundary accepted
-    // Data: Jun 1 – Aug 29 (90 days)
+    // Data: Dec 1 – Feb 28 (90 days)
     // ═══════════════════════════════════════════════
     @Test(priority = 15,
             description = "SC010_TC003 — Exception 90-day boundary accepted")
     public void sc010_tc003_exception90DayBoundary()
             throws InterruptedException {
-        Reporter.log("▶ SC010_TC003 — 90-day boundary (Jun 1–Aug 29)", true);
+        Reporter.log("▶ SC010_TC003 — 90-day boundary (Dec 1–Feb 28)", true);
 
         openPauseForm(CHILD_TC010_3);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-003");
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(AUG_29);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(FEB_28);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -694,19 +707,19 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
     // ═══════════════════════════════════════════════
     // SC010_TC004 — Exception 31-day pause accepted
-    // Data: Jun 2 – Jul 2 (31 days), Exception checked
+    // Data: Dec 2 – Jan 1 (31 days), Exception checked
     // ═══════════════════════════════════════════════
     @Test(priority = 16,
             description = "SC010_TC004 — Exception 31-day pause accepted")
     public void sc010_tc004_exception31DayAccepted()
             throws InterruptedException {
-        Reporter.log("▶ SC010_TC004 — Exception 31-day pause (Jun 2–Jul 2)", true);
+        Reporter.log("▶ SC010_TC004 — Exception 31-day pause (Dec 2–Jan 1)", true);
 
         openPauseForm(CHILD_TC010_4);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-004");
-        serviceRequestPage.setPauseFromDate(JUN_02);
-        serviceRequestPage.setPauseToDate(JUL_02);
+        serviceRequestPage.setPauseFromDate(DEC_02);
+        serviceRequestPage.setPauseToDate(JAN_02);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -735,8 +748,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
 
         openPauseForm(REGULAR_CHILD_ID);
         serviceRequestPage.checkExceptionCase();
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate("2026-07-15");
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(JAN_14);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -766,8 +779,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         Reporter.log("▶ SC014_TC002 — Standard 45-day pause (no exception) blocked", true);
 
         openPauseForm(REGULAR_CHILD_ID);
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate("2026-07-15");
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(JAN_14);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -798,8 +811,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         openPauseForm(REGULAR_CHILD_ID);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-009");
-        serviceRequestPage.setPauseFromDate("2026-07-15");
-        serviceRequestPage.setPauseToDate("2026-07-10");
+        serviceRequestPage.setPauseFromDate(JAN_15);
+        serviceRequestPage.setPauseToDate(JAN_10);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -830,8 +843,8 @@ public class ServiceRequest_PauseTest extends BaseTest {
         openPauseForm(REGULAR_CHILD_ID);
         serviceRequestPage.checkExceptionCase();
         serviceRequestPage.enterTicketId("TKT-011");
-        serviceRequestPage.setPauseFromDate(JUN_01);
-        serviceRequestPage.setPauseToDate(AUG_29);
+        serviceRequestPage.setPauseFromDate(DEC_01);
+        serviceRequestPage.setPauseToDate(FEB_28);
         serviceRequestPage.enterPauseReason("Medical");
         serviceRequestPage.submitPause();
 
@@ -845,5 +858,145 @@ public class ServiceRequest_PauseTest extends BaseTest {
                 "❌ Form should still be visible after cancel");
 
         Reporter.log("✅ SC014_TC005 PASSED — cancel leaves form open, no submission", true);
+    }
+
+    // ═══════════════════════════════════════════════
+    // FUTURE-DATE PAUSE REQUESTS (user, 2026-11-20) — active children 73631, 73957, 74146, 74239
+    // ═══════════════════════════════════════════════
+
+    private String submitPauseRequest(String childId, String from, String to, String ticketId) throws InterruptedException {
+        openPauseForm(childId);
+        if (ticketId != null) {
+            serviceRequestPage.checkExceptionCase();
+            serviceRequestPage.enterTicketId(ticketId);
+        }
+        serviceRequestPage.setPauseFromDate(from);
+        serviceRequestPage.setPauseToDate(to);
+        serviceRequestPage.enterPauseReason("Medical — QA future-date check");
+        serviceRequestPage.submitPause();
+        Assert.assertTrue(serviceRequestPage.isAlertPresent(), "❌ Confirmation popup not shown");
+        Reporter.log("   Alert: " + serviceRequestPage.getAlertText(), true);
+        serviceRequestPage.acceptAlert();
+        String msg = serviceRequestPage.getResponseMessage();
+        Reporter.log("   " + childId + " " + from + " → " + to + (ticketId != null ? " (exception " + ticketId + ")" : "") + " → " + msg, true);
+        return msg;
+    }
+
+    private static String gridDate(String iso) {   // 2026-12-01 → "Dec 1, 2026" (Recent Customer Requests format)
+        java.time.LocalDate d = java.time.LocalDate.parse(iso);
+        return d.format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.ENGLISH));
+    }
+
+    /** Headers + text of the child's newest Pause row on Recent Customer Requests ("" if none). */
+    private String pauseRowOnCustomerRequests(String childId) throws InterruptedException {
+        serviceRequestPage.closeModalByJs();
+        RecentCustomerRequestsPage requests = new RecentCustomerRequestsPage(driver);
+        requests.navigateByChildId(childId);
+        Thread.sleep(2000);
+        java.util.List<org.openqa.selenium.WebElement> headers = driver.findElements(
+                org.openqa.selenium.By.xpath("//table[contains(@class,'dataTable')]/thead/tr/th"));
+        StringBuilder h = new StringBuilder();
+        for (org.openqa.selenium.WebElement th : headers) h.append(th.getText().trim()).append(" | ");
+        for (org.openqa.selenium.WebElement tr : driver.findElements(
+                org.openqa.selenium.By.xpath("//table[contains(@class,'dataTable')]/tbody/tr"))) {
+            String t = tr.getText().replaceAll("\\s+", " ").trim();
+            if (t.toLowerCase().contains("pause") || t.toLowerCase().contains("leave")) {
+                Reporter.log("   Grid headers: " + h, true);
+                Reporter.log("   Grid row: " + t, true);
+                return t;
+            }
+        }
+        Reporter.log("   No Pause row for " + childId + " — headers: " + h, true);
+        return "";
+    }
+
+    private void assertSuccess(String msg) {
+        Assert.assertTrue(msg.toLowerCase().contains("success") || msg.toLowerCase().contains("submitted"),
+                "❌ Expected success. Got: " + msg);
+    }
+
+    @Test(priority = 21, description = "SC015_TC001 — Future pause (Dec 1–30) saved and listed on Customer Requests as Pending with its dates")
+    public void sc015_tc001_futurePauseListedPending() throws InterruptedException {
+        Reporter.log("▶ SC015_TC001 — future pause " + FD_CHILD_PAUSE, true);
+        assertSuccess(submitPauseRequest(FD_CHILD_PAUSE, DEC_01, DEC_30, null));
+        String row = pauseRowOnCustomerRequests(FD_CHILD_PAUSE);
+        Assert.assertFalse(row.isEmpty(), "❌ Pause request not listed on Customer Requests");
+        Assert.assertTrue(row.contains("Pending"), "❌ Status should be Pending: " + row);
+        Assert.assertTrue(row.contains(gridDate(DEC_01)) || row.contains(gridDate(DEC_30)),
+                "❌ Pause dates (" + gridDate(DEC_01) + " / " + gridDate(DEC_30) + ") not shown: " + row);
+        Reporter.log("✅ SC015_TC001 PASSED", true);
+    }
+
+    @Test(priority = 22, dependsOnMethods = "sc015_tc001_futurePauseListedPending",
+            description = "SC015_TC002 — Second pause within 60 days of the previous pause is blocked")
+    public void sc015_tc002_secondPauseWithin60DaysBlocked() throws InterruptedException {
+        Reporter.log("▶ SC015_TC002 — second pause within 60 days, " + FD_CHILD_PAUSE, true);
+        navigations.goToAccountStatement();
+        String msg = submitPauseRequest(FD_CHILD_PAUSE, JAN_15, "2027-01-30", null);
+        Assert.assertFalse(msg.toLowerCase().contains("success"), "❌ Second pause within 60 days was accepted: " + msg);
+        Assert.assertFalse(msg.isEmpty(), "❌ No message shown");
+        Reporter.log("✅ SC015_TC002 PASSED — blocked with: " + msg, true);
+    }
+
+    @Test(priority = 23, description = "SC015_TC003 — Future exception pause (90 days, Dec 1–Feb 28) saved and listed")
+    public void sc015_tc003_futureExceptionPauseListed() throws InterruptedException {
+        Reporter.log("▶ SC015_TC003 — future exception pause " + FD_CHILD_EXCEPTION, true);
+        assertSuccess(submitPauseRequest(FD_CHILD_EXCEPTION, DEC_01, FEB_28, "TKT-QA-" + FD_CHILD_EXCEPTION));
+        String row = pauseRowOnCustomerRequests(FD_CHILD_EXCEPTION);
+        Assert.assertFalse(row.isEmpty(), "❌ Exception pause not listed on Customer Requests");
+        Assert.assertTrue(row.contains("Pending"), "❌ Status should be Pending: " + row);
+        Reporter.log("✅ SC015_TC003 PASSED", true);
+    }
+
+    @Test(priority = 24, description = "SC015_TC004 — Future Leave (Jan 1–20, under 30 days) saved and listed")
+    public void sc015_tc004_futureLeaveListed() throws InterruptedException {
+        Reporter.log("▶ SC015_TC004 — future leave " + FD_CHILD_LEAVE, true);
+        assertSuccess(submitPauseRequest(FD_CHILD_LEAVE, JAN_01, JAN_20, null));
+        String row = pauseRowOnCustomerRequests(FD_CHILD_LEAVE);
+        Assert.assertFalse(row.isEmpty(), "❌ Leave request not listed on Customer Requests");
+        Assert.assertTrue(row.contains("Pending"), "❌ Status should be Pending: " + row);
+        Reporter.log("✅ SC015_TC004 PASSED", true);
+    }
+
+    @Test(priority = 25, description = "SC015_TC005 — Pause starting on the calendar's last selectable From date is accepted")
+    public void sc015_tc005_pauseOnCalendarMaxDateAccepted() throws InterruptedException {
+        Reporter.log("▶ SC015_TC005 — From = calendar max, child " + FD_CHILD_TOMORROW, true);
+        openPauseForm(FD_CHILD_TOMORROW);
+        String max = serviceRequestPage.getPauseFromDateLimit("max");
+        Assert.assertFalse(max.isEmpty(), "❌ From-date calendar has no max");
+        java.time.LocalDate from = java.time.LocalDate.parse(max);
+        Reporter.log("   Calendar max (today + " + java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), from) + "): " + max, true);
+        serviceRequestPage.closeModalByJs();
+        navigations.goToAccountStatement();
+        String msg = submitPauseRequest(FD_CHILD_TOMORROW, max, from.plusDays(29).toString(), null);
+        assertSuccess(msg);
+        String row = pauseRowOnCustomerRequests(FD_CHILD_TOMORROW);
+        Assert.assertTrue(row.contains("Pending"), "❌ Status should be Pending: " + row);
+        Reporter.log("✅ SC015_TC005 PASSED — pause from " + max + " accepted", true);
+    }
+
+    // ═══════════════════════════════════════════════
+    // SC015_TC006 — Production bug fix (user, 2026-11-20): an agent with Override_Customer_Request_Policies
+    // (Jaydeep Kar, via his role) must be able to pick a Child Pause From date up to 30 days in the future
+    // in the calendar. Before the fix the calendar allowed only 9 days.
+    // ═══════════════════════════════════════════════
+    @Test(priority = 26, description = "SC015_TC006 — Override agent: Child Pause calendar allows From date up to today + 30 days")
+    public void sc015_tc006_overrideAgentCalendarAllows30DaysFuture() throws InterruptedException {
+        java.time.LocalDate today = java.time.LocalDate.now();
+        String child = System.getProperty("fdCalendarChild", FD_CHILD_PAUSE);
+        Reporter.log("▶ SC015_TC006 — calendar future limit, child " + child + ", today " + today, true);
+        openPauseForm(child);
+        String min = serviceRequestPage.getPauseFromDateLimit("min");
+        String max = serviceRequestPage.getPauseFromDateLimit("max");
+        Reporter.log("   From-date picker: min " + min + " | max " + max
+                + " (max = today + " + (max.isEmpty() ? "?" : java.time.temporal.ChronoUnit.DAYS.between(today, java.time.LocalDate.parse(max))) + " days)", true);
+        String day30 = today.plusDays(30).toString(), day31 = today.plusDays(31).toString();
+        boolean can30 = serviceRequestPage.isPauseFromDateSelectable(day30);
+        boolean can31 = serviceRequestPage.isPauseFromDateSelectable(day31);
+        Reporter.log("   " + day30 + " (today+30) selectable: " + can30 + " | " + day31 + " (today+31) selectable: " + can31, true);
+        Assert.assertTrue(can30, "❌ Calendar does not allow today + 30 (" + day30 + "); max is " + max + " — the 30-day fix is not applied");
+        Assert.assertEquals(max, day30, "❌ Calendar max should be today + 30");
+        Assert.assertFalse(can31, "❌ Calendar allows beyond 30 days (" + day31 + ")");
+        Reporter.log("✅ SC015_TC006 PASSED — From date selectable up to " + day30, true);
     }
 }
