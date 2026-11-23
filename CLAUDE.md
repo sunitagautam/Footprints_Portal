@@ -5269,6 +5269,21 @@ Files: `SecurityFeePage.java`, `SecurityFeeTest.java`, `SecurityFeetestng.xml`; 
   Transferred rows have no transfer date / amounts; Received 51434 / 51068 without Remaining Amount; the CSV is named
   Refund_Issued_Report and misses Refund Details / Adjusted Amount; "Deposited" vs "Received".
 
+### Security Offsetting — automated 2026-11-23 (as Rakesh), 10 tests, 8 pass — read-only report
+
+Files: `SecurityOffsettingPage.java`, `SecurityOffsettingTest.java`, `SecurityOffsettingtestng.xml`; additive
+`IAutoConstant.SECURITY_OFFSETTING_URL`, `Navigations.goToSecurityOffsetting()`. No source sheet: cases from the live
+screen → workbook sheet `TC_SecurityOffsetting` (10 TCs; QueryLogs Q50–Q52). Evidence:
+`~/Desktop/QA_Documents/Bug Evidence/FinancialUpdates_SecurityOffsetting/`.
+
+- `security_offsetting`: Center `#center_id` (select2, "--Select--" = all), Date From / To pickadate in yyyy-mm-dd (default
+  today − 3 months → today; To min = From). Each row = one invoice adjusted from a child's deposit; Deposited / Balance /
+  Refunded / Total Adjusted are the child's all-time figures. Rows have 15 `<td>` (hidden Child Id / Name first) — read the
+  last 13. Data tests use Date From 2016-01-01 (1,031 rows, 910 children).
+- The page's Date From 'set' handler throws "ReferenceError: todayDate is not defined" (Q51); `setDate()` catches it.
+- **Bugs:** 4 children whose deposit does not add up — 30939 / 33709 refunded 3,000 AND adjusted 3,000 of a 3,000
+  deposit, 34872, 36474 (Q50); the Date From script error (Q51). Total Adjusted is rounded to whole rupees (Q52).
+
 ## Requirements — Account Statement (redesigned UI, 2026-11-19) (`AccountStatement_Testcases.java`)
 
 Source: `~/Downloads/TC_Account Statement Scripts.xlsx`, sheet `Account Statement Page` (SC_001–SC_010, SC_021). The
@@ -5406,7 +5421,9 @@ pick a Child Pause From date up to **30 days** in the future in the calendar. Th
 - **Calendar fixed:** Jaydeep Kar, child 74508 — From picker min 2026-11-02, **max 2026-12-23 (today + 30)**; Dec 23
   selectable, Dec 24 onward disabled. `sc015_tc006` PASSED (also on 73631). Evidence:
   `~/Desktop/QA_Documents/Bug Evidence/ChildPause_OverrideAgent30DayCalendar/` (screenshot + limits note).
-  Not yet checked: that a user WITHOUT `Override_Customer_Request_Policies` still gets the shorter limit.
+  **Rule (user, 2026-11-23): 30 days for ALL Support agents.** Checked on child 74540 for Jaydeep Kar, Rakesh, Rakshita
+  Singh, Ayesha Khan, Aparna Jain, Shefali Sharma, Vikrant Gaur, Ashmita Kullu and Shivali Gupta — all Nov 2 → Dec 23
+  (today − 21 → today + 30). Nidhi Chaturvedi / Divya have no Service Request on that child.
 - **Cleanup before the re-run:** the 20 Pending pause / leave requests of 20-Nov were cancelled from Recent Customer
   Requests (`button.cancel_pause` → native confirm "Are you sure you want to cancel Child Pause request?" / "…Leaves
   request?"; no modal). A first run without the cleanup failed every save with "Invalid Request: Pause record already

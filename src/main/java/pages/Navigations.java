@@ -499,4 +499,15 @@ public class Navigations {
         System.out.println("✅ Navigated to: Security Fee");
         Thread.sleep(1500);
     }
+
+    // ═══════════════════════════════════════════════
+    // SUPPORT → FINANCIAL UPDATES → SECURITY OFFSETTING
+    // Direct URL, same as Update Payments.
+    // ═══════════════════════════════════════════════
+    public void goToSecurityOffsetting() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.SECURITY_OFFSETTING_URL);
+        System.out.println("✅ Navigated to: Security Offsetting");
+        Thread.sleep(1500);
+    }
 }

@@ -41,6 +41,10 @@ public final class IAutoConstant {
     public static final String SECURITY_FEE_URL =
             "https://test-franchise.footprintseducation.in/security_deposit";
 
+    // Support → Financial Updates → Security Offsetting
+    public static final String SECURITY_OFFSETTING_URL =
+            "https://test-franchise.footprintseducation.in/security_offsetting";
+
     // Settings → User Rights Management, per user (append user_id)
     public static final String MANAGE_USER_RIGHTS_URL =
             "https://test-franchise.footprintseducation.in/manage_user_rights?user_id=";
