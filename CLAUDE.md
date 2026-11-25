@@ -5042,6 +5042,16 @@ and comments were updated. Suite: `DueInvoicestestng.xml` (TC_010–TC_014 only)
 - The ICICI hosted page fields are unchanged (`#cardAccordionBtn`, `#nameOnCard`, `#cardNoMasked`, `#month`, `#year`,
   `#cvv`, `#paytBtn2`, `#otp`; test card 4111…, 07/2029, CVV 328, OTP 123456).
 
+### Test-case document (13-Nov-2026)
+
+`~/Desktop/QA_Documents/Testcases Scripts/TC_DueInvoices_CustomerPortal_ICICI.xlsx` (template `TC_Template_Enanched_13Oct.xlsx`,
+styled like `TC_Pickup_Authorization.xlsx`), sheet `TC_DueInvoicesICICI`: 23 TCs, SC001_TC001 – SC005_TC004 (SC001 child data /
+navigation, SC002 page view, SC003 convenience charges, SC004 payment + settlement, SC005 negative / edge).
+- Iteration 1: 17 Pass, 2 Fail (SC004_TC005 / TC006 — the middleware bug), 1 On Hold (SC005_TC004, Q1), 3 Not Executed.
+- Iteration 2: both failed TCs Pass (13-Nov).
+- QueryLogs Q1–Q6: back-billing after payment, rounded return amount, 45240 double charge, SQL in the API response,
+  settlement time, no Customer Portal button for 61311.
+
 ## Requirements — Support → Financial Updates (all sub-modules, started 2026-11-18)
 
 Source: `~/Downloads/TC_Support_Financial_Updates_2026 (1).xlsx`. User (2026-11-18): automate every Support → Financial
@@ -5171,6 +5181,22 @@ November,2026"; Resend keeps the same row. Email (Email View, Subject "Footprint
 386 child names have a leading/trailing space — DataTables sorts on the raw text, so the sort test compares that key.
 Child 53113 has two Open links (6408/6409, Q8).
 
+**Non Satisfaction Refunds — 18 tests; 14 run 19-Nov (11 pass), the saves are pending.**
+- **The server accepts a request only if the child was marked Present on the Request Date**:
+  "child was not present on 19-November-2026, you can not request for not satisfied refund for this date". On 19-Nov
+  every add was refused (50920, 53115, 57826, 72114, 73007 — the user marked attendance, Q12) and nothing was saved
+  (table still 42 rows: 36 Approved, 6 Reject).
+- **ON HOLD (user, 2026-11-20): Non Satisfaction Refunds automation waits until the developer finishes the Child
+  Attendance screen** (needed to mark children Present for the Request Date). Resume only when the user says it is done.
+- **User (2026-11-19): do NSR tomorrow after marking the children Present.** Run with
+  `-DnsrChild=<approve child> -DnsrRejectChild=<reject child> -DnsrCorporateChild=<corporate child>`; the request date is
+  the run date. Attendance on another day (e.g. 72620 present 13-Nov, 72089) cannot be used — the 1-day rule applies.
+- The 1-day rule is checked before presence: Request Date 2 days back → "Refund Request can be applied upto 1 day of
+  requested date!" (passes). Picker min = today − 2 months, max = today.
+- Child select → "Monthly billing is Rs. X, An amount of Rs. Y will be credit", Y = round(X / 30); corporate children
+  (57826, 37261) also get an amount — the corporate block is expected on Add (not yet reached).
+- Sheet child 36020 is no longer listed. CSV `Non_Satisfaction_Data_<dd_MM_yyyy>.csv` (Child ID + 5 columns).
+
 ### Payment Disputes — automated 2026-11-19 (as Jaydeep Kar), 20 tests, 19 pass
 
 Files: `PaymentDisputesPage.java`, `PaymentDisputesTest.java`, `PaymentDisputestestng.xml`; additive
@@ -5283,6 +5309,35 @@ screen → workbook sheet `TC_SecurityOffsetting` (10 TCs; QueryLogs Q50–Q52).
 - The page's Date From 'set' handler throws "ReferenceError: todayDate is not defined" (Q51); `setDate()` catches it.
 - **Bugs:** 4 children whose deposit does not add up — 30939 / 33709 refunded 3,000 AND adjusted 3,000 of a 3,000
   deposit, 34872, 36474 (Q50); the Date From script error (Q51). Total Adjusted is rounded to whole rupees (Q52).
+
+### Financial Updates — overall status (2026-11-25)
+
+Seven of the eight screens are automated, run, and committed and pushed (origin/main at `ed16606`). OneTime Charges and
+Credits Issued were automated earlier.
+
+| Screen | Tests | Pass | Failing tests (all reported bugs) |
+|---|---|---|---|
+| Update Payments | 22 | 19 | Paid / Voided filter ignored, Ownership Franchise empty |
+| Delay Penalty Waivers | 19 | 18 | Issue On "15:20 PM" |
+| Payment Disputes | 20 | 19 | Admission Type default for Jaydeep Kar |
+| Backend Update Requests | 18 | 15 | Reset, void date, wrong invoice message |
+| Refunds Issued | 22 | 17 | Type filter, NOT-AVAILABLE invoice, Return confirm, "Vefified" |
+| Security Fee | 9 | 6 | Status / date filter, Transferred rows, CSV |
+| Security Offsetting | 10 | 8 | Deposit used twice, Date From script error |
+| Non Satisfaction Refunds | 18 | 11 of 14 run | ON HOLD |
+
+- **Non Satisfaction Refunds is not complete.** The Add / Approve / Reject tests need children marked Present on the run
+  date. On hold until the developer finishes the Child Attendance screen. Its files (`NonSatisfactionRefundsPage.java`,
+  `NonSatisfactionRefundsTest.java`, `NonSatisfactionRefundstestng.xml`) are written but NOT committed. To resume: run
+  with `-DnsrChild=<Regular> -DnsrRejectChild=<Regular> -DnsrCorporateChild=<Corporate>`, all Present that day, then
+  commit the screen.
+- **Bugs:** 26 in `~/Desktop/QA_Documents/Bug Evidence/JIRA_Support_FinancialUpdates.txt` (10 Medium, 16 Low), each
+  mapped to a QueryLogs ID. Screenshots in `Bug Evidence/FinancialUpdates_<Screen>/`. JIRA IDs not yet supplied.
+- **UI suggestions** (not bugs) were listed screen-wise for the user on 2026-11-25. They come from the open QueryLogs
+  items (Q3, Q5–Q7, Q10–Q13, Q15, Q16, Q20–Q22, Q25, Q29–Q34, Q39–Q43, Q49, Q52), and cover wording, missing filter
+  options ("All", "Void Invoice"), dated export names, confirms on Billing Setup Update, and one date-time format.
+- **Workbook:** `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Financial_Updates.xlsx`, one sheet per screen,
+  QueryLogs Q1–Q52 all still Open.
 
 ## Requirements — Account Statement (redesigned UI, 2026-11-19) (`AccountStatement_Testcases.java`)
 
