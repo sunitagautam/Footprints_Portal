@@ -446,13 +446,20 @@ public class Navigations {
     }
 
     // ═══════════════════════════════════════════════
-    // SUPPORT → FINANCIAL UPDATES → DELAY PENALTY WAIVERS
+    // SUPPORT → FINANCIAL UPDATES → DELAY PENALTY WAIVERS / NON SATISFACTION REFUNDS
     // Direct URL, same as Update Payments.
     // ═══════════════════════════════════════════════
     public void goToDelayPenaltyWaivers() throws InterruptedException {
         closeModalIfOpen();
         driver.get(utils.IAutoConstant.DELAY_PENALTY_WAIVERS_URL);
         System.out.println("✅ Navigated to: Delay Penalty Waivers");
+        Thread.sleep(1500);
+    }
+
+    public void goToNonSatisfactionRefunds() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.NON_SATISFACTION_REFUND_URL);
+        System.out.println("✅ Navigated to: Non Satisfaction Refunds");
         Thread.sleep(1500);
     }
 

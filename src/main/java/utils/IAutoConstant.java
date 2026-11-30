@@ -57,9 +57,11 @@ public final class IAutoConstant {
     public static final String UPDATE_PAYMENTS_URL =
             "https://test-franchise.footprintseducation.in/invoices?type=due";
 
-    // Support → Financial Updates → Delay Penalty Waivers
+    // Support → Financial Updates → Delay Penalty Waivers / Non Satisfaction Refunds
     public static final String DELAY_PENALTY_WAIVERS_URL =
             "https://test-franchise.footprintseducation.in/waive-off_delay_penalty";
+    public static final String NON_SATISFACTION_REFUND_URL =
+            "https://test-franchise.footprintseducation.in/non_satisfaction_refund";
 
     // Support → Financial Updates → Payment Disputes
     public static final String PAYMENT_DISPUTES_URL =
