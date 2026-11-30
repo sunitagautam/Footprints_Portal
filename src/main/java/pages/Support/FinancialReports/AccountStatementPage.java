@@ -1647,6 +1647,16 @@ public class AccountStatementPage {
         return driver.findElement(PLAN_MIGRATION_TITLE).getText().trim();
     }
 
+    /** Popup title via textContent (getText() is empty when the title is CSS-hidden or styled away);
+     *  falls back to any heading inside the popup. */
+    public String getPlanMigrationModalTitleText() {
+        Object t = ((JavascriptExecutor) driver).executeScript(
+                "var m=document.getElementById('modal_form_migration_request'); if(!m) return '';"
+                + "var els=m.querySelectorAll('.modal-title, .panel-title, .clx-pop-head h3, h3, h4, h5');"
+                + "for (var i=0;i<els.length;i++){ var x=els[i].textContent.replace(/\\s+/g,' ').trim(); if(x) return x; } return '';");
+        return String.valueOf(t);
+    }
+
     public String getPlanMigrationMonthlyAmount() {
         return driver.findElement(PLAN_MIGRATION_MONTHLY).getText().trim();
     }

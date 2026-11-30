@@ -978,6 +978,25 @@ public class RecentCustomerRequestsPage {
         }
     }
 
+    // Redesigned grid (seen 30-Nov-2026): headers render in capitals ("REQUEST TYPE"), so getText() never
+    // equals "Request Type". Reads the grid by raw header textContent, ignoring case — returns "" when the
+    // child has no row of that Request Type.
+    public String getColumnValueByRequestTypeIgnoreCase(String admId, String requestType, String columnHeader)
+            throws InterruptedException {
+        navigateByChildId(admId);
+        Object v = ((JavascriptExecutor) driver).executeScript(
+                "var t=document.querySelector('table.dataTable'); if(!t) return '';"
+                + "var norm=function(x){return x.textContent.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim().toLowerCase();};"
+                + "var hs=[].slice.call(t.querySelectorAll('thead tr th')).map(norm);"
+                + "var ti=hs.indexOf(arguments[0].toLowerCase()), ci=hs.indexOf(arguments[1].toLowerCase());"
+                + "if(ti<0||ci<0) return '';"
+                + "var rows=t.querySelectorAll('tbody tr');"
+                + "for (var i=0;i<rows.length;i++){ var c=rows[i].children;"
+                + "  if(c.length>Math.max(ti,ci) && norm(c[ti])===arguments[2].toLowerCase()) return c[ci].textContent.replace(/\\s+/g,' ').trim(); }"
+                + "return '';", "Request Type", columnHeader, requestType);
+        return String.valueOf(v);
+    }
+
     public boolean isNoDataMessageVisible() {
         return !driver.findElements(By.xpath(
                         "//table/tbody/tr/td[contains(.,'No data') or contains(.,'No records')]"))

@@ -70,6 +70,7 @@ public class PlanMigration_Test extends BaseTest {
             Thread.sleep(4000);
         }
         Assert.assertTrue(isAccountStatementFor(childId), "Account Statement did not load child #" + childId);
+        accountStatementPage.hideApiDebugPanel();   // UAT "API Debug (Test)" panel covers the popup buttons
     }
 
     private boolean isAccountStatementFor(String childId) {
@@ -83,6 +84,7 @@ public class PlanMigration_Test extends BaseTest {
             Assert.fail("Plan migration popup did not open. Message: '"
                     + accountStatementPage.getPlanMigrationPageMessage() + "'");
         }
+        accountStatementPage.hideApiDebugPanel();
     }
 
     private void log(String msg) {
@@ -123,7 +125,7 @@ public class PlanMigration_Test extends BaseTest {
         accountStatementPage.clickMigrateToLongTermPlan(true);
         assertPopupOpened();
 
-        String title = accountStatementPage.getPlanMigrationModalTitle();
+        String title = accountStatementPage.getPlanMigrationModalTitleText();
         String monthly = accountStatementPage.getPlanMigrationMonthlyAmount();
         String yearly = accountStatementPage.getPlanMigrationYearlyAmount();
         String note = accountStatementPage.getPlanMigrationNote();
@@ -141,6 +143,10 @@ public class PlanMigration_Test extends BaseTest {
         Assert.assertEquals(dates.size(), 12, "Expected the 1st of the next 12 months");
         String firstExpected = LocalDate.now().withDayOfMonth(1).plusMonths(1).toString();
         Assert.assertEquals(dates.get(0), firstExpected, "First option should be the 1st of next month");
+        // Each option = the 1st of the following month, no gap or repeat (30-Nov-2026 showed Feb missing, Mar twice)
+        List<String> expected = new java.util.ArrayList<>();
+        for (int i = 0; i < 12; i++) expected.add(LocalDate.parse(firstExpected).plusMonths(i).toString());
+        Assert.assertEquals(dates, expected, "Annual recurring date options should be the 1st of the next 12 months");
     }
 
     // SC006_TC004 — Annual recurring date is mandatory (client-side check, nothing saved).
@@ -180,8 +186,8 @@ public class PlanMigration_Test extends BaseTest {
         Thread.sleep(5000); // page reloads ~3 s after save
 
         // Customer Requests — Pending, WEF = last day of the (server's) month
-        String status = recentRequestsPage.getColumnValueByRequestType(V2_CHILD_ID, "Plan Migration", "Request Status");
-        String wef = recentRequestsPage.getColumnValueByRequestType(V2_CHILD_ID, "Plan Migration", "WEF Date");
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(V2_CHILD_ID, "Plan Migration", "Request Status");
+        String wef = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(V2_CHILD_ID, "Plan Migration", "WEF Date");
         log("Customer Request → Plan Migration | Status: " + status + " | WEF Date: " + wef);
         Assert.assertEquals(status, "Pending", "Plan Migration request should be Pending");
         LocalDate wefDate = LocalDate.parse(wef, GRID_DATE);
@@ -418,7 +424,7 @@ public class PlanMigration_Test extends BaseTest {
         LocalDate processed = LocalDate.parse(System.getProperty("processedDate", "2026-10-31"));
         org.testng.asserts.SoftAssert soft = new org.testng.asserts.SoftAssert();
 
-        String status = recentRequestsPage.getColumnValueByRequestType(childId, "Plan Migration", "Request Status");
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(childId, "Plan Migration", "Request Status");
         log("Customer Request → Plan Migration: " + status);
         soft.assertEquals(status, "Approved", "Plan Migration request should be Approved");
 
@@ -579,7 +585,7 @@ public class PlanMigration_Test extends BaseTest {
         String expectedMonthly = String.format("%.2f", before + 2000);
         org.testng.asserts.SoftAssert soft = new org.testng.asserts.SoftAssert();
 
-        String status = recentRequestsPage.getColumnValueByRequestType(childId, "Plan Migration", "Request Status");
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(childId, "Plan Migration", "Request Status");
         log("Customer Request → Plan Migration: " + status);
         soft.assertEquals(status, "Approved", "Plan Migration request should be Approved");
 
@@ -689,6 +695,7 @@ public class PlanMigration_Test extends BaseTest {
 
     /** Clicks the "Created Date" header until it is sorted descending (newest email first). */
     private void sortEmailViewByCreatedDateDesc() throws InterruptedException {
+        accountStatementPage.hideApiDebugPanel();   // the panel sits over the grid headers
         By header = By.xpath("//table[@id='DataTables_Table_0']//th[normalize-space()='Created Date']");
         for (int i = 0; i < 2; i++) {
             if ("descending".equals(driver.findElement(header).getAttribute("aria-sort"))) break;
@@ -725,8 +732,8 @@ public class PlanMigration_Test extends BaseTest {
             throws InterruptedException {
         org.testng.asserts.SoftAssert soft = new org.testng.asserts.SoftAssert();
         // 1. Customer Request → Approved
-        String status = recentRequestsPage.getColumnValueByRequestType(childId, "Plan Migration", "Request Status");
-        String wef = recentRequestsPage.getColumnValueByRequestType(childId, "Plan Migration", "WEF Date");
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(childId, "Plan Migration", "Request Status");
+        String wef = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(childId, "Plan Migration", "WEF Date");
         log("Customer Request → Plan Migration | Status: " + status + " | WEF: " + wef);
         soft.assertEquals(status, "Approved", "Plan Migration request should be Approved after the cron");
         if (wef.isEmpty()) {   // e.g. parent-email path without a Customer Request row → use the cron date
