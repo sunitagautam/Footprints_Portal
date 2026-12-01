@@ -517,4 +517,166 @@ public class RefundsIssuedPage {
         js().executeScript("jQuery('#modal_frm_incorrect_bank_details').modal('hide');");
         Thread.sleep(800);
     }
+
+    // ════════════════ Any row action by title (added 2026-12-01) ════════════════
+    public void clickAction(String refundId, String title) throws InterruptedException { clickRowAction(refundId, title); }
+
+    // ════════════════ Upload popups (Upload Transfer Initiated / Upload Refunded Data) ════════════════
+    // File input #file, button #refund_upload_btn; Transfer Initiated validates form #upload_refund_payment,
+    // Refunded Data form #upload_refund_transfer (assets/js/upload_refunded.js).
+    public void chooseUploadFile(String path) {
+        WebElement in = driver.findElement(By.cssSelector(POP + " input#file"));
+        js().executeScript("arguments[0].style.display='block'; arguments[0].style.visibility='visible'; arguments[0].style.opacity=1;", in);
+        in.sendKeys(path);
+        System.out.println("▶ Upload file = " + path);
+    }
+
+    public void clickUploadButton() throws InterruptedException {
+        hideApiDebugPanel();
+        js().executeScript("document.querySelector('" + POP + " #refund_upload_btn').click();");
+        System.out.println("▶ Upload clicked");
+        waitAjax();
+    }
+
+    // ✅ Visible validation / result text inside the upload popup (labels, #file-error, flash alerts)
+    public String getUploadMessages() {
+        return str("var p=document.querySelector('" + POP + "'); if(!p) return ''; var a=[].filter.call(p.querySelectorAll('label.text-danger, #file-error, .alert, .form-update-message, .document-addupdate-message'),function(x){return x.offsetWidth>0 && x.textContent.trim();});"
+                + "return a.map(function(x){return x.textContent.replace(/\\s+/g,' ').replace(/^×\\s*/,'').trim();}).filter(function(t,i,arr){return arr.indexOf(t)===i;}).join(' | ');");
+    }
+
+    public String waitForUploadResult() throws InterruptedException {
+        for (int i = 0; i < 80; i++) {
+            String m = getUploadMessages();
+            if (m.matches("(?is).*(success|processed|uploaded|fail|error|invalid|not |oop).*")) return m;
+            Thread.sleep(250);
+        }
+        return getUploadMessages();
+    }
+
+    // ✅ href of the template link (Transfer Initiated) or data-sample-url of Download Sample CSV (Refunded)
+    public String getUploadTemplateUrl() {
+        return str("var p=document.querySelector('" + POP + "'); if(!p) return ''; var b=p.querySelector('#refund_upload_sample_btn'); if(b) return b.getAttribute('data-sample-url')||'';"
+                + "var a=[].filter.call(p.querySelectorAll('a[href]'),function(a){return /\\.csv/i.test(a.getAttribute('href'));})[0]; return a?a.href:'';");
+    }
+
+    // ✅ Text of a same-origin / CORS-open file (synchronous XHR); "" on failure
+    public String fetchText(String url) {
+        return str("try{var x=new XMLHttpRequest(); x.open('GET',arguments[0],false); x.send(); return x.status===200?x.responseText:'HTTP '+x.status;}catch(e){return 'ERR '+e;}", url);
+    }
+
+    // ════════════════ Incorrect Bank Details (save) ════════════════
+    public void enterIncorrectBankComment(String text) {
+        WebElement t = driver.findElement(By.cssSelector("#modal_frm_incorrect_bank_details #bank_comments"));
+        t.clear();
+        t.sendKeys(text);
+    }
+
+    public String getIncorrectBankResult() {
+        return str("var m=document.querySelector('#modal_frm_incorrect_bank_details'); if(!m) return ''; var a=[].filter.call(m.querySelectorAll('.alert, .error-msg'),function(x){return x.offsetWidth>0 && x.textContent.trim();});"
+                + "var t=a.map(function(x){return x.textContent.replace(/\\s+/g,' ').replace(/^×\\s*/,'').trim();}).join(' | '); if(t) return t; return [].map.call(document.querySelectorAll('.flash-msg .alert, .error-msg .alert'),function(x){return x.textContent.replace(/\\s+/g,' ').trim();}).join(' | ');");
+    }
+
+    // ════════════════ Link Invoice popup (link_refund_invoice) ════════════════
+    public List<String> getLinkInvoiceOptions() {
+        return strings(js().executeScript("var s=document.querySelector('" + POP + " #refund_invoice_id'); return s?[].map.call(s.options,function(o){return o.value+'='+o.text.trim()+(o.selected?' [selected]':'');}):[];"));
+    }
+
+    public void setLinkInvoice(String... values) {
+        js().executeScript("var s=jQuery('" + POP + " #refund_invoice_id'); s.val(arguments[0]); try{s.multiselect('refresh');}catch(e){}", Arrays.asList(values));
+        System.out.println("▶ Link Invoice = " + Arrays.toString(values));
+    }
+
+    public void clickLinkInvoiceSave() throws InterruptedException {
+        hideApiDebugPanel();
+        js().executeScript("document.querySelector('" + POP + " .link_invoice_btn').click();");
+        System.out.println("▶ Link Invoice Save clicked");
+        waitAjax();
+    }
+
+    public String getLinkInvoiceError() {
+        return str("var e=document.querySelector('" + POP + " #invoice_error'); return e?e.textContent.trim():'';");
+    }
+
+    // ════════════════ Exception checkboxes ════════════════
+    // Verify popup: #is_exception_verify → #exception_reason_row; Add popup: #chk-exception → #row-exception-reason
+    public void tickPopupCheckbox(String css, boolean on) throws InterruptedException {
+        js().executeScript("var c=document.querySelector('" + POP + " '+arguments[0]); if(c && c.checked!==arguments[1]) c.click();", css, on);
+        Thread.sleep(700);
+    }
+
+    public boolean isPopupElementShown(String css) {
+        return Boolean.TRUE.equals(js().executeScript("var e=document.querySelector('" + POP + " '+arguments[0]); return !!e && e.offsetWidth>0 && e.offsetHeight>0;", css));
+    }
+
+    public String getPopupElementText(String css) {
+        return str("var e=document.querySelector('" + POP + " '+arguments[0]); return e?e.textContent.replace(/\\s+/g,' ').trim():'';", css);
+    }
+
+    public void setPopupText(String css, String value) {
+        js().executeScript("var e=document.querySelector('" + POP + " '+arguments[0]); e.value=arguments[1]; jQuery(e).trigger('change').trigger('keyup');", css, value);
+    }
+
+    // Update Payment popup: Bank (select #payment_bank) + Bank Value Date (pickadate #update_actual_booking_date)
+    public void selectPopupOptionByIndex(String css, int index) {
+        js().executeScript("var s=document.querySelector('" + POP + " '+arguments[0]); s.selectedIndex=arguments[1]; jQuery(s).trigger('change');", css, index);
+    }
+
+    public void setPopupPickerDate(String css, String iso) {
+        js().executeScript("var p=jQuery('" + POP + " '+arguments[0]).pickadate('picker'); if(p) p.set('select', arguments[1], {format:'yyyy-mm-dd'});", css, iso);
+    }
+
+    // ════════════════ Parent bank-details page (test.footprintseducation.in/update-bank-details) ════════════════
+    // Opened from a row's "Update Bank Details" / "Bank Detail" link. Gated by an OTP login modal
+    // (#customer-login-modal: radio #otp_on_father/#otp_on_mother → #btn_otp_mobile_submit → #otp (4 digits) → #btn_otp_submit),
+    // form #frm-bank-detail → #btn_bankinfo_submit → message in .response-message.
+    public boolean isBankLoginModalShown() {
+        return Boolean.TRUE.equals(js().executeScript("var m=document.getElementById('customer-login-modal'); return !!m && m.offsetWidth>0 && jQuery(m).is(':visible');"));
+    }
+
+    public String getBankPageText() {
+        return str("return document.body.innerText.replace(/\\s+/g,' ').trim();");
+    }
+
+    public void fillBankForm(String bank, String branch, String ifsc, String account, String holder, String email) {
+        js().executeScript("var v=arguments; ['account_bank_name','acccount_branch_name','account_ifsc_code','account_number','account_holder_name','account_holder_email'].forEach(function(id,i){var e=document.getElementById(id); e.value=v[i];});",
+                bank, branch, ifsc, account, holder, email);
+    }
+
+    public void clickBankSubmitByJs() throws InterruptedException {
+        js().executeScript("document.getElementById('btn_bankinfo_submit').click();");
+        System.out.println("▶ Bank details Submit clicked");
+        waitAjax();
+    }
+
+    public String getBankResponse() {
+        return str("var e=document.querySelector('.response-message'); return e && e.offsetWidth>0 ? e.textContent.replace(/\\s+/g,' ').trim() : '';");
+    }
+
+    public List<String> getBankFormErrors() {
+        return strings(js().executeScript("return [].filter.call(document.querySelectorAll('#frm-bank-detail label.text-danger'),function(l){return l.offsetWidth>0 && l.textContent.trim();}).map(function(l){return l.textContent.trim();});"));
+    }
+
+    public void requestParentOtp(String who) throws InterruptedException {
+        js().executeScript("var r=document.getElementById(arguments[0]); r.checked=true; jQuery(r).trigger('change'); document.getElementById('btn_otp_mobile_submit').click();",
+                "father".equals(who) ? "otp_on_father" : "otp_on_mother");
+        System.out.println("▶ Phone OTP requested (" + who + ")");
+        waitAjax();
+        Thread.sleep(1500);
+    }
+
+    // ⚠ value the page keeps in hidden #otp_password after sending the OTP (sent back by sendOTP4CreditAdjustment)
+    public String getHiddenOtpPassword() {
+        return str("var e=document.getElementById('otp_password'); return e?e.value:'';");
+    }
+
+    public String getOtpPopupMessage() {
+        return str("var a=[].filter.call(document.querySelectorAll('#customer-login-modal .alert'),function(x){return x.offsetWidth>0 && x.textContent.trim();}); return a.map(function(x){return x.textContent.replace(/\\s+/g,' ').trim();}).join(' | ');");
+    }
+
+    public void enterParentOtpAndContinue(String otp) throws InterruptedException {
+        js().executeScript("document.getElementById('otp').value=arguments[0]; document.getElementById('btn_otp_submit').click();", otp);
+        System.out.println("▶ OTP entered, Continue clicked");
+        waitAjax();
+        Thread.sleep(4000);
+    }
 }

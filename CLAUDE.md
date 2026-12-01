@@ -5282,6 +5282,55 @@ Q35–Q43). Evidence: `~/Desktop/QA_Documents/Bug Evidence/FinancialUpdates_Refu
 - **Bugs (Q35–Q38):** Type filter misses most refund types; Security Deposit lists a "NOT-AVAILABLE" invoice; the Return
   confirm says "void"; the verified label reads "Vefified". SC001_TC_004, SC002_TC_004 and SC005_TC_006 fail until fixed.
 
+**Full coverage (2026-12-01, user: "cover each and everything on test/UAT", "pick any child").** 11 new tests (33 in
+total). They pick refunds by status at run time, so no fixed IDs are needed. Last run: 25 pass, 8 fail (all bugs).
+Issued From defaults to today − 31 days (not one calendar month).
+
+- **Lifecycle (live):**
+
+  | Status | Row actions |
+  |---|---|
+  | Advice | Verify (popup, Exception checkbox) |
+  | Verified | none (moves on by itself) |
+  | Bank Details Awaited | Update Bank Details (parent page), Send Email |
+  | Transfer Pending | Update Payment (Bank + Bank Value Date) → Transfer Initiated; Incorrect Bank Details → Bank Details Awaited |
+  | Transfer Initiated | Verify Transfer (15-day only) → Refunded; Return; Incorrect Bank Details |
+  | Refunded | Link Invoice (some rows), Bank Detail |
+
+  Non-15-day refunds go Transfer Pending → Transfer Initiated → Refunded through the two CSV uploads.
+- **Uploads:**
+  - Transfer Initiated CSV: `Refund ID,Child Id,Amount,Bank Name, Transfer Date`. Confirm "Are you sure want to upload
+    transfer initiated data?" → "Detail Updated successfully".
+  - Refunded CSV: `refund_id,child_id,transaction_reference,reason`. The template header reads "Refund Id,Child
+    Id,Transaction Reference,Reason For Bounce". Confirm "Are you sure want to upload refunded data?". An unknown id
+    gives "Invalid Refund Id at row #2".
+- **Messages:**
+
+  | Action | Confirm → message |
+  |---|---|
+  | Incorrect Bank Details | "Are you sure you want to mark Bank details as invalid? This cannot be reversed." → "Bank Information Tagged as invalid; an email has been sent requesting the update of the bank details." |
+  | Send Email | "Send Bank Details email to the parent for this refund?" → "Bank Details email sent successfully to the parent." |
+  | Link Invoice | "Are you sure want to link this invoice ?" → "Detail Updated successfully" (empty → "Please select invoice to link.") |
+
+- **Parent page** `test.footprintseducation.in/update-bank-details`:
+  - Without `pk` (as in the email), an OTP popup "Customer Portal Login" is shown. The OTP is 1234 on test; SMS View
+    type "Customer Portal Login" shows "1234 is your one-time password…".
+  - The staff link (with `pk`, the same value on every row) opens it with no OTP.
+  - Save → "Bank Detail Updated successfully" → Transfer Pending.
+- **Rakesh is an exception user:** Add New Refund shows the "Exception Refund" checkbox and a mandatory reason.
+- **Email View listed no emails at all on 01-Dec-2026**, so the bank-details email is not asserted.
+- **Bugs 27–30** (`JIRA_Support_FinancialUpdates.txt`, not yet reported):
+  - **High:** bank details are saved without the OTP.
+  - **Medium:** the Transfer Initiated upload accepts 15-day refunds (60169, 60170).
+  - **Low:** a non-CSV file shows no message in either upload.
+  - **Low:** Verify with Exception and an empty reason shows no message.
+- **Data used 01-Dec:**
+  - 60216 marked Incorrect Bank Details (now Bank Details Awaited).
+  - Bank details changed for 53831 and 53919 (QA Bank). 53831, 60169 and 60170 are now Transfer Initiated (upload).
+  - 60228 returned. 60168 (Verify Transfer) and 60229 (upload) marked Refunded.
+  - 60202 verified with an exception.
+  - Own exception refund added and voided.
+
 ### Security Fee — automated 2026-11-20 (as Rakesh), 9 tests, 6 pass — read-only report
 
 Files: `SecurityFeePage.java`, `SecurityFeeTest.java`, `SecurityFeetestng.xml`; additive `IAutoConstant.SECURITY_FEE_URL`,
