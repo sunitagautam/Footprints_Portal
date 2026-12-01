@@ -149,7 +149,7 @@ public class RefundsIssuedTest extends BaseTest {
         Reporter.log("   heading '" + page.getHeading() + "' | labels " + page.getFilterLabels() + " | buttons " + page.getTopButtons(), true);
         Assert.assertEquals(page.getTopButtons(), Arrays.asList("Add New Refund", "Upload Transfer Initiated", "Upload Refunded Data"), "❌ Top buttons");
         LocalDate today = LocalDate.now();
-        Assert.assertEquals(parse(page.getValue("date_from")), today.minusMonths(1), "❌ Issued From default");
+        Assert.assertEquals(parse(page.getValue("date_from")), today.minusDays(31), "❌ Issued From default (today - 31 days)");
         Assert.assertEquals(parse(page.getValue("date_to")), today, "❌ Issued To default");
         Assert.assertEquals(page.getValue("transfer_date_from"), "", "❌ Transfer From default");
         Assert.assertEquals(page.getValue("transfer_date_to"), "", "❌ Transfer To default");
@@ -303,7 +303,7 @@ public class RefundsIssuedTest extends BaseTest {
         for (String f : Arrays.asList("date_from", "date_to", "transfer_date_from", "refund_type", "admission_type", "child_id")) after.put(f, page.getValue(f));
         after.put("status", String.valueOf(page.getStatusSelected()));
         Reporter.log("   after Reset " + after + " | " + page.getInfoText(), true);
-        boolean ok = !after.get("date_from").isEmpty() && parse(after.get("date_from")).equals(LocalDate.now().minusMonths(1))
+        boolean ok = !after.get("date_from").isEmpty() && parse(after.get("date_from")).equals(LocalDate.now().minusDays(31))
                 && after.get("refund_type").equals("All") && after.get("admission_type").equals("--Select--")
                 && page.getStatusSelected().equals(DEFAULT_STATUSES);
         if (!ok) evidence("02_After_Reset_filters_not_default");
