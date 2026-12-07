@@ -402,6 +402,24 @@ public class AccountStatementPage {
     }
 
     // ═══════════════════════════════════════════════
+    // GENERATE — all months. From = the oldest option, To left at
+    // --Select-- (= till date); the server starts the range at the
+    // child's joining month. Needed when invoices are dated in a
+    // later month than the first option (e.g. upfront Jan invoices).
+    // ═══════════════════════════════════════════════
+    public void generateAccountStatementAllMonths(String admissionId)
+            throws InterruptedException {
+        enterAdmissionId(admissionId);
+        wait.until(ExpectedConditions.visibilityOf(fromMonthSelect));
+        Select from = new Select(fromMonthSelect);
+        from.selectByIndex(from.getOptions().size() - 1);
+        new Select(toMonthSelect).selectByIndex(0);
+        System.out.println("✅ Month range: all months (From "
+                + from.getFirstSelectedOption().getText() + " to till date)");
+        clickGenerate();
+    }
+
+    // ═══════════════════════════════════════════════
     // IS ACCOUNT SUMMARY VISIBLE (after generate)
     // ═══════════════════════════════════════════════
     public boolean isAccountSummaryVisible() {

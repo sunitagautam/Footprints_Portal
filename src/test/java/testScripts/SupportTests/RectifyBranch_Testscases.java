@@ -44,7 +44,7 @@ import java.util.List;
 // ═══════════════════════════════════════════════════════════════
 public class RectifyBranch_Testscases extends BaseTest {
 
-    private static final String RB_VIEW_CHILD_ID = "74166";
+    private static final String RB_VIEW_CHILD_ID = "61485";
     // 74175 consumed (2026-09-23) — full flow correctly created new child
     // #74234 and flipped 74175 to Attrition; that run only failed because of
     // the extractNewChildIdFromRectifyMessage() case-sensitivity bug (fixed),
@@ -53,12 +53,12 @@ public class RectifyBranch_Testscases extends BaseTest {
     // session crash lost the browser mid-test (infra flake, not a code bug);
     // confirmed live the request still went through (74190 → Attrition).
     // Rotated to a fresh child for the next clean re-verification.
-    private static final String RB_FULL_FLOW_CHILD_ID = "74224";
-    private static final String RB_DUE_INVOICE_CHILD_ID = "73547";
-    private static final String RB_PAST_WINDOW_CHILD_ID = "74115";
-    private static final String RB_CORPORATE_CHILD_ID_1 = "73718";
-    private static final String RB_CORPORATE_CHILD_ID_2 = "74121";
-    private static final String RB_AFTER_JOINING_CHILD_ID = "74054";
+    private static final String RB_FULL_FLOW_CHILD_ID = "75577";
+    private static final String RB_DUE_INVOICE_CHILD_ID = "76245";
+    private static final String RB_PAST_WINDOW_CHILD_ID = "75838";
+    private static final String RB_CORPORATE_CHILD_ID_1 = "76133";
+    private static final String RB_CORPORATE_CHILD_ID_2 = "75961";
+    private static final String RB_AFTER_JOINING_CHILD_ID = "74188";
 
     // New child id created by TC_004's full flow, reused by TC_006/TC_016
     // (both re-check the OLD child, RB_FULL_FLOW_CHILD_ID, so this is
@@ -219,7 +219,9 @@ public class RectifyBranch_Testscases extends BaseTest {
             return; // eligibility-window message already printed
         }
 
-        accountStatementPage.generateAccountStatement(RB_DUE_INVOICE_CHILD_ID);
+        // Due invoices can be dated in a later month (e.g. 01 Jan upfront invoices),
+        // so read the whole statement, not just the first month.
+        accountStatementPage.generateAccountStatementAllMonths(RB_DUE_INVOICE_CHILD_ID);
         List<String> voidedRefs = accountStatementPage.getVoidedInvoiceReferences();
         System.out.println("Voided Invoice IDs (due-invoice child): " + String.join(", ", voidedRefs));
         Assert.assertFalse(voidedRefs.isEmpty(),
