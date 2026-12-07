@@ -43,11 +43,11 @@ public class AdmissionMigration_Testcases extends BaseTest {
     // chain: TC_002(mandatory validation)->TC_004(full flow)->TC_005(old
     // Attrition/new child)->TC_011(center/program unchanged)->TC_017
     // (duplicate blocked)->TC_018(status/WEF)->TC_019(Billing Cancel Date).
-    private static final String AM_REGULAR_CHILD_ID = "71178"; // backup: 71341 — 70000/70247/71172 consumed by prior runs
+    private static final String AM_REGULAR_CHILD_ID = "75807"; // backup: 76179 (on trial till 17-Dec-2026) — 71178 Attrition (07-Dec-2026); 70000/70247/71172 consumed by prior runs
 
     // Corporate child, no dues, no existing pending migration request —
     // mirrors the above chain for SC_017 TC_003/004/009/018/020.
-    private static final String AM_CORPORATE_CHILD_ID = "66752"; // backup: 66865 — 64301 has Dues, 64719 is Paused (both reused for the bonus checks), 72454 consumed
+    private static final String AM_CORPORATE_CHILD_ID = "66865"; // backup: 65767, 66177 (checked 07-Dec-2026) — 66752 has a pending migration (07-Dec run); 64301 has Dues, 64719 is Paused (both reused for the bonus checks), 72454 consumed
 
     // Child at a center restricted to Corporate-only admissions — SC_017 TC_022.
     // NOTE for finding a replacement once this child is consumed/reused:
@@ -59,17 +59,17 @@ public class AdmissionMigration_Testcases extends BaseTest {
     private static final String AM_CENTER_RESTRICTED_CHILD_ID = "71846"; // onsite center — no migration allowed
 
     // Child with an existing pending Child Attrition/Withdraw request — SC_017 TC_023.
-    private static final String AM_ATTRITION_CONFLICT_CHILD_ID = "67004";
+    private static final String AM_ATTRITION_CONFLICT_CHILD_ID = "65767"; // Diyansh Puvvala, Test Tieup - Long Term — Withdraw Child (Transfer, WEF Jan 6, 2027) raised by Jaydeep Kar on 07-Dec-2026 for this test; 67004 has none since the DB sync
 
     // Corporate child with outstanding Dues — confirmed live to block
     // migration with the exact spec message — SC_017_TC_002/SC_016_TC_003.
-    private static final String AM_DUES_CHILD_ID = "64301";
+    private static final String AM_DUES_CHILD_ID = "40414"; // Demo Ukg, Demo Center — outstanding dues (07-Dec-2026); 64301 has no dues since the DB sync
 
     // Corporate child in PAUSE status (not Active) — confirmed live the
     // Migrate button doesn't render at all for a paused child. Not an
     // official Excel TC id — a bonus scenario discovered while sourcing
     // test data.
-    private static final String AM_PAUSED_CHILD_ID = "64719";
+    private static final String AM_PAUSED_CHILD_ID = "67179"; // Pause, ICICI Bank tie-up (07-Dec-2026); 64719 is Active since the DB sync
 
     // 1st of the current month — API's "date" param simulates month-end
     // processing without waiting for the real calendar month (same pattern
@@ -205,13 +205,13 @@ public class AdmissionMigration_Testcases extends BaseTest {
         String submitResponse = migrationPage.clickAddMigrationRequest();
         Reporter.log("   Response after submit: " + submitResponse, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_REGULAR_CHILD_ID, "Admission Migration", "Request Status");
         Reporter.log("   Request Status after submit: " + status, true);
         Assert.assertEquals(status, "Pending",
                 "❌ Expected Request Status = Pending after submit. Got: '" + status + "'");
 
-        String wefDate = recentRequestsPage.getColumnValueByRequestType(
+        String wefDate = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_REGULAR_CHILD_ID, "Admission Migration", "WEF Date");
         Reporter.log("   WEF Date: " + wefDate, true);
         String apiDate = parseWefDateToIso(wefDate);
@@ -294,9 +294,9 @@ public class AdmissionMigration_Testcases extends BaseTest {
     public void sc016_tc018_customerRequestStatusAndWefDate() throws InterruptedException {
         Reporter.log("▶ SC_016_TC_018 — Customer Request status/WEF | child: " + AM_REGULAR_CHILD_ID, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_REGULAR_CHILD_ID, "Admission Migration", "Request Status");
-        String wefDate = recentRequestsPage.getColumnValueByRequestType(
+        String wefDate = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_REGULAR_CHILD_ID, "Admission Migration", "WEF Date");
         Reporter.log("   Request Status: " + status + " | WEF Date: " + wefDate, true);
 
@@ -335,13 +335,13 @@ public class AdmissionMigration_Testcases extends BaseTest {
         String submitResponse = migrationPage.clickAddMigrationRequest();
         Reporter.log("   Response after submit: " + submitResponse, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_CORPORATE_CHILD_ID, "Admission Migration", "Request Status");
         Reporter.log("   Request Status after submit: " + status, true);
         Assert.assertEquals(status, "Pending",
                 "❌ Expected Request Status = Pending after submit. Got: '" + status + "'");
 
-        String wefDate = recentRequestsPage.getColumnValueByRequestType(
+        String wefDate = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_CORPORATE_CHILD_ID, "Admission Migration", "WEF Date");
         Reporter.log("   WEF Date: " + wefDate, true);
         String apiDate = parseWefDateToIso(wefDate);
@@ -399,9 +399,9 @@ public class AdmissionMigration_Testcases extends BaseTest {
     public void sc017_tc018_customerRequestStatusAndWefDate() throws InterruptedException {
         Reporter.log("▶ SC_017_TC_018 — Customer Request status/WEF | child: " + AM_CORPORATE_CHILD_ID, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_CORPORATE_CHILD_ID, "Admission Migration", "Request Status");
-        String wefDate = recentRequestsPage.getColumnValueByRequestType(
+        String wefDate = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 AM_CORPORATE_CHILD_ID, "Admission Migration", "WEF Date");
         Reporter.log("   Request Status: " + status + " | WEF Date: " + wefDate, true);
 
