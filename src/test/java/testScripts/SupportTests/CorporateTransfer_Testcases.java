@@ -47,14 +47,14 @@ public class CorporateTransfer_Testcases extends BaseTest {
     // Cancel child: SEPARATE, untouched Pending request (SC008_TC_001) —
     // cancel/approve are alternate branches so they cannot share a child.
     // ═══════════════════════════════════════════════
-    private static final String CT_CHAIN_CHILD_ID = "73410";
-    private static final String CT_CANCEL_CHILD_ID = "73326";
-    private static final String CT_JOINING_MONTH = "Nov 2026";
+    private static final String CT_CHAIN_CHILD_ID = "66562"; // Dhishadya S Dhiraj, ProEves (07-Dec-2026); backup 67081 — 67056 has a pending request from the first 07-Dec run, 75196 pending, 75236 Attrition
+    private static final String CT_CANCEL_CHILD_ID = "67062"; // Srinika Srivatsa Hosakote, ProEves (07-Dec-2026)
+    private static final String CT_JOINING_MONTH = "Jan 2027";
 
     // 1st of CT_JOINING_MONTH — user-confirmed the migration API accepts an
     // explicit date param to simulate/force month-end processing for a
     // specific child without waiting for the real calendar month to arrive.
-    private static final String CT_MIGRATION_DATE = "2026-11-01";
+    private static final String CT_MIGRATION_DATE = "2027-01-01";
     private static final String CT_FEE_COMMENT = "8499";
 
     // ═══════════════════════════════════════════════
@@ -166,7 +166,7 @@ public class CorporateTransfer_Testcases extends BaseTest {
         String response = corporatePage.submitCorporateTransfer(CT_JOINING_MONTH, null, null, null);
         Reporter.log("   Response after submit: " + response, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 CT_CHAIN_CHILD_ID, "Corporate Transfer", "Request Status");
         Reporter.log("   Request Status: " + status, true);
 
@@ -191,7 +191,7 @@ public class CorporateTransfer_Testcases extends BaseTest {
         String response = corporatePage.approveCorporateTransfer(CT_FEE_COMMENT);
         Reporter.log("   Response after approve: " + response, true);
 
-        String status = recentRequestsPage.getColumnValueByRequestType(
+        String status = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 CT_CHAIN_CHILD_ID, "Corporate Transfer", "Request Status");
         Reporter.log("   Request Status: " + status, true);
 
@@ -223,7 +223,7 @@ public class CorporateTransfer_Testcases extends BaseTest {
         // request already exists ("Already Requested" gating), so a blind
         // re-submit would fail even though the test's actual precondition
         // (a Pending request to cancel) is already satisfied.
-        String existingStatus = recentRequestsPage.getColumnValueByRequestType(
+        String existingStatus = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 CT_CANCEL_CHILD_ID, "Corporate Transfer", "Request Status");
         if (!"Pending".equals(existingStatus)) {
             navigations.goToAccountStatement();
@@ -234,7 +234,7 @@ public class CorporateTransfer_Testcases extends BaseTest {
             Reporter.log("   Reusing existing Pending request (no re-submit needed)", true);
         }
 
-        String statusBefore = recentRequestsPage.getColumnValueByRequestType(
+        String statusBefore = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 CT_CANCEL_CHILD_ID, "Corporate Transfer", "Request Status");
         Reporter.log("   Request Status before cancel: " + statusBefore, true);
         Assert.assertEquals(statusBefore, "Pending",
@@ -262,7 +262,7 @@ public class CorporateTransfer_Testcases extends BaseTest {
         }
         Thread.sleep(1500);
 
-        String statusAfter = recentRequestsPage.getColumnValueByRequestType(
+        String statusAfter = recentRequestsPage.getColumnValueByRequestTypeIgnoreCase(
                 CT_CANCEL_CHILD_ID, "Corporate Transfer", "Request Status");
         Reporter.log("   Request Status after cancel: " + statusAfter, true);
 
@@ -326,7 +326,8 @@ public class CorporateTransfer_Testcases extends BaseTest {
 
         Assert.assertTrue(isAttrition,
                 "❌ Old child " + CT_CHAIN_CHILD_ID + " does not show ATTRITION status after migration cron");
+        java.util.regex.Matcher newId = java.util.regex.Pattern.compile("new child id (\\d+)").matcher(body);
         Reporter.log("✅ SC009_TC_001 PASSED — old child = Attrition after migration API"
-                + " (new admission creation confirmed via API response above: new child 72256)", true);
+                + " (new child " + (newId.find() ? newId.group(1) : "?") + " per the API response)", true);
     }
 }
