@@ -8,6 +8,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pages.Navigations;
+import pages.Onboarding.LoginPage;
+import utils.IAutoConstant;
 import pages.Settings.SystemLogs.UserRightsPage;
 import pages.Support.FinancialReports.AccountStatementPage;
 import utils.BaseTest;
@@ -38,9 +40,9 @@ public class CancelRegistration_testcases extends BaseTest {
     // currently consumed (Attrition) as of 2026-09-10 — fresh Regular
     // children (within the Cancel Registration eligibility window: 3 days
     // before to 1 day after Joining Date) are needed for the next clean run.
-    private static final String CR_VIEW_CHILD_ID = "74167";
-    private static final String CR_FULL_FLOW_CHILD_ID = "74167";
-    private static final String CR_BEFORE_JOINING_CHILD_ID = "74227";
+    private static final String CR_VIEW_CHILD_ID = "76206";
+    private static final String CR_FULL_FLOW_CHILD_ID = "76205";
+    private static final String CR_BEFORE_JOINING_CHILD_ID = "76241";
     // 73860 (user-supplied 2026-09-09) had no Cancel Registration button at
     // all — likely outside the "next day of Joining Date" eligibility window.
     // Falling back to one of the earlier-supplied TC_006 backups.
@@ -49,13 +51,14 @@ public class CancelRegistration_testcases extends BaseTest {
     // Mixed admission-type children supplied by user (2026-09-10) to confirm
     // Cancel Registration behaves identically regardless of admission type
     // (Regular/Corporate/Summer Camp) — the feature itself is type-agnostic.
-    private static final String CR_MIXED_ADMISSION_CHILD_ID_1 = "71141";
-    private static final String CR_MIXED_ADMISSION_CHILD_ID_2 = "71990";
+    private static final String CR_MIXED_ADMISSION_CHILD_ID_1 = "75848";
+    private static final String CR_MIXED_ADMISSION_CHILD_ID_2 = "76252";
 
-    // Cancel_Registration right (2026-10-15): child for the "no right" check
-    // (Rakesh has no right). Read-only — not consumed.
-    private static final String CR_NO_RIGHT_CHILD_ID = System.getProperty("crNoRightChildId", "74246");
-    private static final String RAKESH_USER_ID = "357"; // manage_user_rights?user_id=357
+    // Cancel_Registration right: user without the right (direct or ROLE) and an
+    // Active child inside the eligibility window. Read-only — not consumed.
+    private static final String CR_NO_RIGHT_CHILD_ID = System.getProperty("crNoRightChildId", "76208");
+    private static final String CR_NO_RIGHT_USER = System.getProperty("crNoRightUser", "Shivali Gupta");
+    private static final String CR_NO_RIGHT_USER_ID = System.getProperty("crNoRightUserId", "779");
     private static final String CANCEL_REGISTRATION_RIGHT = "Cancel_Registration";
     // Positive check: Jaydeep Kar (has Cancel_Registration) cancels this
     // child (CONSUMED → Attrition). Override with -DcrRightChildId=<id>.
@@ -234,37 +237,79 @@ public class CancelRegistration_testcases extends BaseTest {
     }
 
     // ═══════════════════════════════════════════════
-    // Access right Cancel_Registration (2026-10-15): only a user with
-    // this right sees the Cancel Registration button. Rakesh currently
-    // has NO such right (user, 2026-10-15) → button must be hidden even
-    // for a child inside the eligibility window. Read-only, reusable.
+    // Access right Cancel_Registration: a user without the right must not
+    // see the Cancel Registration button, and the direct URL is refused.
+    // Rakesh has the right through his ROLE since the Dec-2026 DB sync, so
+    // the check now switches to a user whose rights (direct + role) do not
+    // include it — default Shivali Gupta (checked 2026-12-07). Rakesh is
+    // the control: the button must show for him on the same child, which
+    // proves the child is inside the eligibility window. Runs LAST (it
+    // starts with a fresh Rakesh login and ends switched to another user).
+    // Read-only. Override with -DcrNoRightUser / -DcrNoRightUserId /
+    // -DcrNoRightChildId (an Active child inside the window).
     // ═══════════════════════════════════════════════
-    @Test(priority = 9,
-            description = "Cancel_Registration right — button hidden for a user without the right (Rakesh)")
+    @Test(priority = 11,
+            description = "Cancel_Registration right — button hidden and direct URL refused for a user without the right")
     public void sc011_tc007_buttonHiddenWithoutCancelRegistrationRight() throws InterruptedException {
-        Reporter.log("▶ SC_011_TC_007 — user without Cancel_Registration (Rakesh), child: "
-                + CR_NO_RIGHT_CHILD_ID, true);
+        Reporter.log("▶ SC_011_TC_007 — user without Cancel_Registration: " + CR_NO_RIGHT_USER
+                + " (#" + CR_NO_RIGHT_USER_ID + "), child: " + CR_NO_RIGHT_CHILD_ID, true);
 
+        // Fresh login as Rakesh, whatever user the session was switched to
+        driver.manage().deleteAllCookies();
+        driver.get(IAutoConstant.LOGIN_URL);
+        new LoginPage(driver).loginWithDefaultCredentials();
+        Thread.sleep(1500);
+        acknowledgePolicyNotificationIfPresent();
+        closeNotificationDropdownIfOpen();
+
+        // 1. The chosen user has no Cancel_Registration in any group (direct or ROLE).
+        //    Reads the DataTable data: only part of the rows are in the DOM.
+        driver.get(IAutoConstant.MANAGE_USER_RIGHTS_URL + CR_NO_RIGHT_USER_ID);
+        Thread.sleep(4000);
+        String rightRows = String.valueOf(((JavascriptExecutor) driver).executeScript(
+                "var d=jQuery('#assigned_rights').DataTable().rows().data().toArray();"
+                        + "return d.length+' rights; matches: '+d.filter(r=>JSON.stringify(r).indexOf(arguments[0])>=0)"
+                        + ".map(r=>JSON.stringify(r).replace(/<[^>]*>/g,' ')).join(' | ');",
+                CANCEL_REGISTRATION_RIGHT));
+        Reporter.log("   " + CR_NO_RIGHT_USER + " Current Rights: " + rightRows, true);
+        Assert.assertTrue(rightRows.endsWith("matches: "),
+                "❌ " + CR_NO_RIGHT_USER + " has Cancel_Registration — pick another user (-DcrNoRightUser)");
+
+        // 2. Control: Rakesh (has the right via ROLE) sees the button for this child
+        navigations.goToAccountStatement();
+        accountStatementPage.generateAccountStatement(CR_NO_RIGHT_CHILD_ID);
+        Reporter.log("   Child status: " + accountStatementPage.getChildStatusLabel(), true);
+        Reporter.log("   Joining Date: " + joiningDateOf(CR_NO_RIGHT_CHILD_ID), true);
+        navigations.goToAccountStatement();
+        accountStatementPage.generateAccountStatement(CR_NO_RIGHT_CHILD_ID);
+        boolean visibleForRakesh = accountStatementPage.isCancelRegistrationButtonVisible();
+        Reporter.log("   Button visible for Rakesh (control): " + visibleForRakesh, true);
+        Assert.assertTrue(visibleForRakesh, "❌ Control failed: button not visible for Rakesh on child "
+                + CR_NO_RIGHT_CHILD_ID + " — the child is not Active / inside the eligibility window");
+
+        // 3. Switch to the user without the right
         UserRightsPage userRightsPage = new UserRightsPage(driver);
-        if (userRightsPage.hasRight(RAKESH_USER_ID, CANCEL_REGISTRATION_RIGHT)) {
-            String msg = userRightsPage.removeRight(RAKESH_USER_ID, CANCEL_REGISTRATION_RIGHT);
-            Reporter.log("   Removed Cancel_Registration from Rakesh. Alert: " + msg, true);
-        }
-        Assert.assertFalse(userRightsPage.hasRight(RAKESH_USER_ID, CANCEL_REGISTRATION_RIGHT),
-                "❌ Rakesh still has Cancel_Registration — negative check not valid");
+        navigations.goToUserRights();
+        userRightsPage.switchUser(CR_NO_RIGHT_USER);
+        Thread.sleep(2000);
 
         navigations.goToAccountStatement();
         accountStatementPage.generateAccountStatement(CR_NO_RIGHT_CHILD_ID);
-        String status = accountStatementPage.getChildStatusLabel();
         boolean buttonVisible = accountStatementPage.isCancelRegistrationButtonVisible();
-        Reporter.log("   Child status: " + status, true);
-        Reporter.log("   Joining Date: " + joiningDateOf(CR_NO_RIGHT_CHILD_ID), true);
-        Reporter.log("   Cancel Registration button visible: " + buttonVisible, true);
-
+        Reporter.log("   Button visible for " + CR_NO_RIGHT_USER + ": " + buttonVisible, true);
         Assert.assertFalse(buttonVisible,
-                "❌ Cancel Registration button is visible for a user WITHOUT the Cancel_Registration right (child "
-                        + CR_NO_RIGHT_CHILD_ID + ")");
-        navigations.goToAccountStatement();
+                "❌ Cancel Registration button is visible for " + CR_NO_RIGHT_USER
+                        + ", who has no Cancel_Registration right (child " + CR_NO_RIGHT_CHILD_ID + ")");
+
+        // 4. Direct URL is refused
+        driver.get("https://test-franchise.footprintseducation.in/cancel_registration?pop=yes&child_id=" + CR_NO_RIGHT_CHILD_ID);
+        Thread.sleep(3000);
+        String body = driver.findElement(org.openqa.selenium.By.tagName("body")).getText();
+        boolean formShown = !driver.findElements(org.openqa.selenium.By.id("cancel_registration")).isEmpty();
+        Reporter.log("   Direct URL page: " + body.replaceAll("\\s+", " ").trim(), true);
+        Assert.assertFalse(formShown, "❌ Cancel Registration form opens by direct URL for " + CR_NO_RIGHT_USER);
+        Assert.assertTrue(body.contains("not authorise"),
+                "❌ Direct URL did not show the 'not authorise' message for " + CR_NO_RIGHT_USER);
     }
 
     // ═══════════════════════════════════════════════

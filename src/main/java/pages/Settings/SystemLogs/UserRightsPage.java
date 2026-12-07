@@ -272,7 +272,18 @@ public class UserRightsPage {
         driver.get(IAutoConstant.MANAGE_USER_RIGHTS_URL + userId);
         wait.until(ExpectedConditions.presenceOfElementLocated(By.id("assigned_rights")));
         Thread.sleep(1500);
-        boolean found = ((JavascriptExecutor) driver).executeScript(FIND_ASSIGNED_ROW_JS, rightTitle) != null;
+        // #assigned_rights is a DataTable that renders only part of its rows
+        // in the DOM (e.g. 200 of 337), so read its data (all groups, incl.
+        // ROLE). Falls back to the DOM rows if DataTables is not there.
+        boolean found = Boolean.TRUE.equals(((JavascriptExecutor) driver).executeScript(
+                "var t=arguments[0];"
+                        + "if(window.jQuery&&jQuery.fn.dataTable&&jQuery.fn.dataTable.isDataTable('#assigned_rights')){"
+                        + "return jQuery('#assigned_rights').DataTable().rows().data().toArray().some(function(r){"
+                        + "var c=Array.isArray(r)?r[0]:r[Object.keys(r)[0]];"
+                        + "return String(c).replace(/<[^>]*>/g,'').trim()===t;});}"
+                        + "return [...document.querySelectorAll('#assigned_rights tbody tr')]"
+                        + ".some(function(r){return r.cells[0]&&r.cells[0].textContent.trim()===t;});",
+                rightTitle));
         System.out.println((found ? "✅" : "ℹ") + " Right " + rightTitle + " assigned to user " + userId + ": " + found);
         return found;
     }

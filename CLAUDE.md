@@ -1974,6 +1974,13 @@ Not yet confirmed (ask the user / verify live before automating):
 
 ## Requirements — Admission Migration (Regular ↔ Corporate) (`AdmissionMigration_Testcases.java`)
 
+**Run 2026-12-07 (server Dec 7): 8/10 passed.** Children picked from `all_children_list` (Joining Date Dec 6–10 = in window): view 76206, full flow 76205, before Joining 76241 (9 Dec), bonus Corporate 75848, bonus Activity Camp 76252, tc008 76207 — all except 76206 are now ATTRITION. TC_006 had no child (no Dec 6 joining) and skipped. No invoices were voided on any of them.
+- **NOT a bug (checked 2026-12-07):** `tc007` failed because Rakesh now HAS `Cancel_Registration` through his ROLE (Current Rights, Group "ROLE"; likely from the DB sync). `UserRightsPage.hasRight()` reported "false" because `#assigned_rights` is a DataTable that renders only 200 of its rows in the DOM (Rakesh has 337) — **fixed 2026-12-07**: `hasRight()` now reads `jQuery('#assigned_rights').DataTable().rows().data()` (all groups incl. ROLE), DOM rows as fallback. Verified: Rakesh/Jaydeep true, Shivali/Nidhi false. `removeRight()` still finds the row in the DOM only, and cannot remove a ROLE right anyway.
+- **Users with/without the right (2026-12-07, all groups):** WITHOUT — Shivali Gupta (user_id 779), Nidhi Chaturvedi (8488), Ashmita Kullu (6255). WITH (via ROLE) — Rakesh, Jaydeep Kar, Rakshita Singh, Divya (2693), Ayesha Khan, Aparna Jain, Shefali Sharma, Vikrant Gaur.
+- **`tc007` rewritten and PASSED (2026-12-07):** runs last (priority 11); fresh Rakesh login → checks Shivali Gupta has no `Cancel_Registration` (DataTable data) → control: button visible for Rakesh on child **76208** (Joining Dec 7, JOINING - CLASS APPROVAL) → switch to Shivali → button hidden, direct URL shows "Sorry! You are not authorise to access this screen.". Read-only. Overrides `-DcrNoRightUser` / `-DcrNoRightUserId` / `-DcrNoRightChildId` (must be inside the window, or the Rakesh control fails).
+- Bonus 2 (76252, Activity Camp) failed test-side: the cancel worked (child is Attrition, button gone), but `getChildStatusLabel()` read the page before the header rendered.
+- `all_children_list`: table `#DataTables_Table_0` loads up to 1000 active children (ID | Name | Center | Room | Length | Supermam | Transport | Status | Joining Date | Type | Corporate Tie-up | Is Trial); read them via `jQuery('#DataTables_Table_0').DataTable().rows()`.
+
 Source: `Admission Migration.docx` (flow/screenshots) + `TC_Account Statement Scripts.xlsx` (sheet
 `Account Statement Page`, `SC_016_TC_001-020` = Regular→Corporate, `SC_017_TC_001-023` = Corporate→Regular). 12 of the
 43 cases automated this round, plus 2 bonus scenarios discovered while sourcing test data (14 total) —
