@@ -438,6 +438,14 @@ public class Navigations {
     // SUPPORT → FINANCIAL UPDATES → UPDATE PAYMENTS
     // Direct URL, same as Credits Issued.
     // ═══════════════════════════════════════════════
+    // ✅ Support → Financial Reports → Invoices (/invoices) — direct URL, like Update Payments
+    public void goToInvoicesReport() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.INVOICES_URL);
+        System.out.println("✅ Navigated to: Invoices");
+        Thread.sleep(1500);
+    }
+
     public void goToUpdatePayments() throws InterruptedException {
         closeModalIfOpen();
         driver.get(utils.IAutoConstant.UPDATE_PAYMENTS_URL);

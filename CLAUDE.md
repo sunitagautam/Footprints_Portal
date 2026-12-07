@@ -5538,3 +5538,62 @@ pick a Child Pause From date up to **30 days** in the future in the calendar. Th
 - The re-run created new Pending pause / leave requests on the suite's 13 children; cancel them the same way before the
   next run. Spare Active children from the user (2026-11-23): 74508 (used read-only), 74540, 74550, 74563.
 - UI: "Maximum Pause can be apply for 30 days" (grammar). Query: the From picker allows 21 days back (min today − 21).
+
+## Requirements — Support → Financial Reports (test cases written 2026-12-03, NOT yet automated)
+
+Source: `~/Downloads/TC_Financial_Reports.xlsx` (Jun–Jul 2025: Invoices 16, Discount Usage Report 14 with no IDs, Revenue Report 21).
+User (2026-12-03): explore every page live, then rewrite into the template, one sheet per page. Output:
+`~/Desktop/QA_Documents/Testcases Scripts/TC_Financial_Report_Dec2026.xlsx` (builder `_builder_scripts/build_fr.py` + `fr_cases.py`).
+Sheets: TC_AccountStatement (39, copied with its 19-Nov results), TC_Invoices 22, TC_KitsData 11, TC_UpfrontInvoice 9,
+TC_PlansPricing 12, TC_DiscountUsageReport 19, TC_OnlinePaymentsReceived 19, TC_RevenueReport 25 — 156 TCs. IDs `SC_001_TC_001`
+per sheet. QueryLogs Q1–Q8 = Account Statement, Q9–Q26 = the other pages (all Open). PI Revenue Report excluded (user).
+**Invoices must be automated separately from Update Payments** (same screen, different access and purpose — user).
+
+Confirmed live (2026-12-03, Rakesh, read-only; menu from `window.menuData`):
+
+- Support → Financial Reports menu: Account Statement, Invoices (`invoices`), Kits Data(GST Format) (`kit_finance_data`), Upfront Invoice
+  (`upfront_payment_invoice`), Plans & Pricing (`child_financial_info`), Discount Usage Report (`discount_usage`), Online Payments Received
+  (`online_payment_received`). Revenue Report = Children → Master Data (`revenue_report`). Invoices is also Children → Billing → Invoices.
+- **Invoices:** heading "Invoice Records Current Year (…)", same form/table as Update Payments (`#frm_invoice_report`, `#dt_invoice_list`,
+  20/page, max 1000 + "Download All <N> Records"). Default Status Due + Overdue, Current Year. **Paid / Voided filters work here** (Current Month:
+  2 Paid, 5 Voided) — unlike Update Payments Q1. Action: Invoice Details popover + Void (`a.void_credits_button`, tooltip "Void Invoice #<id>")
+  or Revert Credit Adjustment (part-adjusted rows). Invoice # links to the PDF. Download Report title
+  `Invoices_Report_Current_Year_Jan_2026_-_Dec_2026_<dd_mm_yyyy>__<HHmmss>`.
+- **Discount Usage:** form `#frm-search`: `#sr_billing` [All, Monthly, Annual], `#sr_data_type[]` multiselect (Single Parent, Sibling, Staff,
+  Management Quota New = MGMT, Management Quota Old = Management Quota), `#center_selection` (ALL), `#filter_submit_btn`. Table
+  `table.discount_child_table`, 20/page, 4,469 rows for ALL. Totals ("Total admissions : 107", "Total discounted admissions : 54 (50.47%)",
+  "Total discount : 29,645.00" for Sector 122, Noida) appear only with a centre. Highlighted row = `tr.alert-danger` with a title. Download Data
+  title `discount_usage_report_<yyyy_Mon_dd_HHmmss>` (19 columns). Apply Management Discount → `management_coupon?pop=yes&center=<id>`:
+  `#child_id`, `#mgmt_coupon` (Rs.250–3000 off), `#coupon_expiry_date1` (next 12 months), `#comment`, `#btn_mgmt_coupon`; empty submit →
+  "Please select child.", "Please select coupon.", "Please select expiry month.", "Comment is required."; "Coupon Used: 19 (1 Coupons Left)".
+- **Revenue Report:** note "Date filter is based on Payment Received Date"; `month_from` / `month_to` selects (default current month),
+  `#center_selection` (no centre → empty, no message), `set_room_id`, `payment_payer` [parent, corporate], submit `input[name=date-range]`.
+  Columns Child Id … Refunds/Discount/Credit, Total + footer totals; Total = sum − Refunds. To < From → "Invalid date range: “To Month” must be
+  on or after “From Month”."
+- **Kits Data:** `month_to` (default last month) + Generate Report; `#datatable-finance_kit_report`, 20/page (per-page list 10/25/50/100),
+  search "Filter these line items", empty month info "No records"; Download title `Kit_Finance_Report_<Mon>_<yyyy>`; date "11-01-2026".
+- **Upfront Invoice:** `month` (Apr 2015 → now, default last month) + Go; no download; data only in Jan 2026 (4 rows) and Apr 2026 (1).
+- **Plans & Pricing:** heading "Children Financial Information Report"; `#user_center_filter` auto-submits; "Only Doubtful Records"
+  (`#doubtful_row`, label onclick `msgHideShowMsg()`) — unticking did nothing (Q24). 12,409 rows, load ~11 s; Actions Notes + Billing Setup
+  Update; button "Download All Records including undoubted Records".
+- **Online Payments Received:** new since the automation — "Upload Payments Not Received" (Bulk Missing Transaction Upload, payment_method,
+  transaction_id), Delete Duplicate Transaction popup (`#frm-delete-duplicate`, no row showed the icon), range > 31 days → "Maximum 31 days
+  range payments can filter at a time!". Default Status Processing + Success.
+
+### Invoices — automated 2026-12-03 (as Rakesh), 21 tests: 19 pass, 1 fail, 2 skipped
+
+Files: `pages/Support/FinancialReports/InvoicesPage.java` (extends `UpdatePaymentsPage`; overrides heading / menu / max-rows note,
+adds Download All, Revert, raw sort values, status counts), `testScripts/SupportTests/FinancialReports/InvoicesTest.java`,
+`Invoicestestng.xml`; additive `Navigations.goToInvoicesReport()` (direct URL `IAutoConstant.INVOICES_URL`).
+
+- Saves approved by the user (2026-12-03): void 1 fully-due invoice per run, revert a part credit adjustment and adjust it back,
+  adjust one invoice from credit balance when an icon exists. 03-Dec: 869791 part adjusted, 867432 voided, 870097 reverted and
+  adjusted back (Paid 8,929).
+- Download Report title is in `DataTable().settings()[0]._buttons[..].inst.s.buttons[..].conf.title`. Download All is a DataTables
+  button → server CSV `Invoice_Report_<d_Month_yyyy_HHmmss>.csv` (starts with a blank line; extra "Admission Date" column; last line
+  is a Total row with =SUM formulas).
+- Child Name sorts on raw lower-cased text; some names start with a space (" Ira Arya" first).
+- **Fail (bug candidate, QueryLogs Q29):** the Total row's =SUM() sits under Program / Amount / Paid Amount; Pending Amount has none.
+  Evidence `Bug Evidence/FinancialReports_Invoices/`.
+- Queries Q27 (105 Paid rows show "Revert Credit Adjustment for Unpaid Invoice"), Q28 (Voided filter: 987 "Voided" + 13 "Void").
+- Skipped: TC_016 (no Adjust Excess Payment icon, Q12), TC_022 (access right / user unknown, Q13; `-DinvNoRightUser=` placeholder).
