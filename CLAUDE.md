@@ -3411,6 +3411,8 @@ The user asked to leave Bugs 1–3 until dev fixes them. The flow:
       is kept.
     - The user plans to update the automation after the dev fixes Bugs 1/3/4 (and possible approved enhancements).
 
+**Run 2026-12-14 (after the DB sync): 5/15 pass.** tc001–tc005 pass on 49819 (V2 again after the sync, monthly 16,799). **tc005 submitted a real request:** annual date 2027-01-01 → "Plan migration request saved successfully! Request will be processed on 31 Dec, 2026", Customer Request Pending, WEF Dec 31, 2026 (49819 is now consumed; cron gate → informational). This does NOT prove Bug 1 fixed (the first option, 1 Jan, is next month anyway). tc006–tc015 fail on data only: the sync removed the Oct migrations, emails and Payment Plan Migration rows (49851 / 62654 back on V2, 34643 back on V1, no offer / reminder emails, 62671 now Reminder, Migration Month has no "Dec - 2026"). They need a fresh chain (offer → parent response → month-end cron) with new children and server-date changes.
+
 ## Requirements — Daily Observer Data (`DailyObserverDataTest.java`)
 
 Screen: Settings → System Logs → Daily Observer Data (
