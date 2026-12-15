@@ -50,7 +50,7 @@ import java.util.List;
 public class ServiceRequest_CenterShiftTest extends BaseTest {
 
     // ── TEST DATA ────────────────────────────────────────────────────────
-    private static final String CS_CHILD_ID = "68671";
+    private static final String CS_CHILD_ID = System.getProperty("csChildId", "42783");
     private static final String CS_NEW_CENTER = "Sector 122, Noida";
     private static final String CS_NEW_PROGRAM = "";           // empty = first available
     private static final String CS_JOINING_DATE =
