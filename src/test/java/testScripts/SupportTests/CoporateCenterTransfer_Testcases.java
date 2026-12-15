@@ -51,7 +51,7 @@ public class CoporateCenterTransfer_Testcases extends BaseTest {
     // Tieup: Airbnb Global Capability Center Pvt Ltd (transfer applicable = YES)
     // ═══════════════════════════════════════════════
     // Button-flow child — confirmed Transfer Applicable=No (user-confirmed, fresh)
-    private static final String CCT_BUTTON_CHILD_ID = "73305";
+    private static final String CCT_BUTTON_CHILD_ID = "75408";
     // Applicable Month is resolved live (first available option) in
     // sc002_tc001_buttonFlowFullCycle() — process_corporate_center_migration_requests
     // requires "date" = the request's own WEF date, computed from whichever
@@ -60,7 +60,7 @@ public class CoporateCenterTransfer_Testcases extends BaseTest {
     // Service-Request-flow chain child — confirmed Transfer Applicable=Yes,
     // tie-up-benefit eligible (user-confirmed, fresh).
     // SC003_TC_001 (submit) and SC002_TC_002 (approve+API) chain on this same child.
-    private static final String CCT_SR_CHAIN_CHILD_ID = "71839";
+    private static final String CCT_SR_CHAIN_CHILD_ID = "75960";
     // ▶ Set to TODAY, not the 1st of next month, to keep the resulting
     //   attrition/end date as close as possible — cronProcessCenterShiftRequests
     //   refuses to process a request before its own attrition date arrives.
@@ -71,7 +71,7 @@ public class CoporateCenterTransfer_Testcases extends BaseTest {
     // Pending Center Shift request — approve/reject are mutually-exclusive
     // terminal actions and cannot share CCT_SR_CHAIN_CHILD_ID once it's approved.
     private static final String CCT_APPROVE_DETAIL_CHILD_ID = "73212";
-    private static final String CCT_REJECT_CHILD_ID = "72930";
+    private static final String CCT_REJECT_CHILD_ID = "74882";
 
     Corporate_ServiceRequests corporatePage;
     Regular_ServiceRequests serviceRequestPage;

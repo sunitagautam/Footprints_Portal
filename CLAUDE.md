@@ -1315,6 +1315,7 @@ counterpart to the positive "processed as per WEF date" response expected for Sc
   own attrition date.
 - A fresh Transfer Applicable=No child for Corporate Center Transfer's button-flow (SC002_TC_001) — `71046` was the last
   confirmed-fresh one at time of writing; check its state before reusing.
+- **Run 2026-12-07:** `sc002_tc001` PASSED on 75408 (Jan 2027 → the migration API created new child **76277**, "Prorated Unused amount … -3895"); it processed a Jan-2027 WEF on Dec 7. Stale 73305 also got a submit attempt (no pending request found). 75960 and 74882 were refused for Center Shift ("This facility is not applicable for tie-up benefit admission" = Transfer Applicable No); nothing saved. Test-side: `@BeforeMethod` does not hide `#popdown-opacity` after the button-flow popup, so the following tests could not reach Account Statement.
 - SC009_TC_001's assertion is currently informational-pass when the migration API returns "No Request to Process" (
   expected until the real calendar date/WEF date align, or a matching `date` param is supplied) — user indicated they'll
   do a full sanity check by shifting the server date themselves; tighten the assertion back to a hard requirement at
