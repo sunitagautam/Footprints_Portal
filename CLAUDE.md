@@ -1245,6 +1245,7 @@ counterpart to the positive "processed as per WEF date" response expected for Sc
 - Re-confirmed 2026-09-02 with `CT_JOINING_MONTH="Oct 2026"`/`CT_MIGRATION_DATE="2026-10-01"` and fresh children
   `CT_CHAIN_CHILD_ID=73410`/`CT_CANCEL_CHILD_ID=73326`: 4/4 passing. Migration API created new child **73706** from
   73410 (now Attrition). Both child IDs are now consumed — need a fresh pair for the next clean re-run.
+- **Run 2026-12-07:** chain child 75196 (ProEves Corporate offer - Long Term, V1, parent 1,999 + corporate 10,000/month). Submit (Jan 2027, Aaidea Solutions (Milk Basket) Long Term Plan, Palam Vihar, Half Day) gave no toast and was NOT saved — Account Statement still shows the CORPORATE TRANSFER link and no Approve link. Cause unconfirmed. The Recent Customer Requests Request Type filter was session-stuck on "Child Attrition". Cancel child 75236 is ATTRITION (no link). Neither child was consumed.
 
 ### Corporate Center Transfer (`CoporateCenterTransfer_Testcases.java`) — 3/5 confirmed, 2 need fresh test data
 
@@ -1973,14 +1974,14 @@ Not yet confirmed (ask the user / verify live before automating):
 - Whether Rakesh has the right by default. The existing 8 tests depend on this.
 - Whether the server also blocks a direct `cancel_registration?pop=yes&child_id=<id>` URL for a user without the right.
 
-## Requirements — Admission Migration (Regular ↔ Corporate) (`AdmissionMigration_Testcases.java`)
-
 **Run 2026-12-07 (server Dec 7): 8/10 passed.** Children picked from `all_children_list` (Joining Date Dec 6–10 = in window): view 76206, full flow 76205, before Joining 76241 (9 Dec), bonus Corporate 75848, bonus Activity Camp 76252, tc008 76207 — all except 76206 are now ATTRITION. TC_006 had no child (no Dec 6 joining) and skipped. No invoices were voided on any of them.
 - **NOT a bug (checked 2026-12-07):** `tc007` failed because Rakesh now HAS `Cancel_Registration` through his ROLE (Current Rights, Group "ROLE"; likely from the DB sync). `UserRightsPage.hasRight()` reported "false" because `#assigned_rights` is a DataTable that renders only 200 of its rows in the DOM (Rakesh has 337) — **fixed 2026-12-07**: `hasRight()` now reads `jQuery('#assigned_rights').DataTable().rows().data()` (all groups incl. ROLE), DOM rows as fallback. Verified: Rakesh/Jaydeep true, Shivali/Nidhi false. `removeRight()` still finds the row in the DOM only, and cannot remove a ROLE right anyway.
 - **Users with/without the right (2026-12-07, all groups):** WITHOUT — Shivali Gupta (user_id 779), Nidhi Chaturvedi (8488), Ashmita Kullu (6255). WITH (via ROLE) — Rakesh, Jaydeep Kar, Rakshita Singh, Divya (2693), Ayesha Khan, Aparna Jain, Shefali Sharma, Vikrant Gaur.
 - **`tc007` rewritten and PASSED (2026-12-07):** runs last (priority 11); fresh Rakesh login → checks Shivali Gupta has no `Cancel_Registration` (DataTable data) → control: button visible for Rakesh on child **76208** (Joining Dec 7, JOINING - CLASS APPROVAL) → switch to Shivali → button hidden, direct URL shows "Sorry! You are not authorise to access this screen.". Read-only. Overrides `-DcrNoRightUser` / `-DcrNoRightUserId` / `-DcrNoRightChildId` (must be inside the window, or the Rakesh control fails).
 - Bonus 2 (76252, Activity Camp) failed test-side: the cancel worked (child is Attrition, button gone), but `getChildStatusLabel()` read the page before the header rendered.
 - `all_children_list`: table `#DataTables_Table_0` loads up to 1000 active children (ID | Name | Center | Room | Length | Supermam | Transport | Status | Joining Date | Type | Corporate Tie-up | Is Trial); read them via `jQuery('#DataTables_Table_0').DataTable().rows()`.
+
+## Requirements — Admission Migration (Regular ↔ Corporate) (`AdmissionMigration_Testcases.java`)
 
 Source: `Admission Migration.docx` (flow/screenshots) + `TC_Account Statement Scripts.xlsx` (sheet
 `Account Statement Page`, `SC_016_TC_001-020` = Regular→Corporate, `SC_017_TC_001-023` = Corporate→Regular). 12 of the
@@ -5607,3 +5608,69 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   Evidence `Bug Evidence/FinancialReports_Invoices/`.
 - Queries Q27 (105 Paid rows show "Revert Credit Adjustment for Unpaid Invoice"), Q28 (Voided filter: 987 "Voided" + 13 "Void").
 - Skipped: TC_016 (no Adjust Excess Payment icon, Q12), TC_022 (access right / user unknown, Q13; `-DinvNoRightUser=` placeholder).
+
+## Requirements — Rectify Branch Selection (`RectifyBranch_Testscases.java`, re-run 2026-12-07)
+
+Screen: Support → Account Statement → "Rectify Branch Selection" (`a.btn-rectify-branch`). It moves a Regular child to a
+new centre: the old child goes to Attrition and a new child is created. Spec: `TC_Account Statement Scripts_09Sep.xlsx`,
+SC_010. Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_RectifyBranch.xlsx` (Iteration 2 filled on 07-Dec).
+Suite: `RectifyBranchtestng.xml`. Runs as Rakesh.
+
+### Confirmed live (2026-12-07, server date Dec 7)
+
+- **When the button shows:**
+  - Regular children only, up to **Joining Date + 3 days**: visible for joined 4 Dec and 7 Dec, absent for joined 2 Dec.
+  - Visible for future joining dates (3–8 days ahead was seen); no earlier limit was found.
+  - Always absent for Corporate, Attrition, transfer cases ("Transfer Case From #…") and trial children ("Trial
+    InProgress").
+  - Unexplained: 76223–76227 (Regular, Joining - Discount Approval, join 7 Dec) have no button. Avoid them.
+- **Flow:**
+  - Shift To `select#new_center` → Submit → native confirm "Do you want to change center?".
+  - Message: "Requests for branch corrections were successfully processed! New child ID #<id> was created by the
+    system."
+  - The old child gets ATTRITION, "TRANSFER CASE TO #<new>" and Billing Cancel Date = today. The new child gets "TRANSFER
+    CASE FROM #<old>".
+- **Due invoices are voided,** including the kit invoice (Read-O-Stick + Welcome Kit). TC_010 now passes.
+  - The due invoices of children joining 15 Dec are dated **01 Jan 2027**.
+  - `generateAccountStatement(id)` selects only the first month (the current month), so it misses them. **Use
+    `AccountStatementPage.generateAccountStatementAllMonths(id)`** (From = oldest option, To = --Select--, i.e. till
+    date). tc008 now uses it.
+- **Registration fee on the old child:** a credit note "Credits - Refund | Transfer_Refund#<id>_Registration" plus a
+  refund "Refund - Registration Fee Transferred" for the same amount.
+- **Finding child IDs:** use `all_children_list` ("Children Master Data").
+  - Filters: Center, Admission Type `#adm_type`, Room, Length.
+  - Columns: ID | Name | Center | Room | Length | Supermam | Transport | Status | Joining Date | Type | Corporate Tie-up |
+    Is Trial | Actions.
+  - It shows max 1000 rows, so filter by centre.
+
+### Run results (2026-12-07)
+
+- **First run** on the September children (74166, 74224, 73547, 74054): 7/12 pass. All 5 failures, and 4 of the "passes",
+  were because those children were outside the 3-day window.
+- **Re-run** of the 9 affected tests with fresh children: **9/9 pass** after the tc008 fix.
+
+  | Role | Child | New child |
+  |---|---|---|
+  | View (not submitted, reusable) | 61485 | — |
+  | Full flow | 75577 | #76285 |
+  | Due invoice (first try, test-side failure) | 76244 | #76286 |
+  | Due invoice | 76245 | #76288 |
+  | After Joining Date (bonus) | 74188 | #76287 |
+
+- Past-window 75838 and Corporate 76133 / 75961 were checked read-only.
+- **Consumed:** 75577, 76244, 76245, 74188. Spares left: 75524 (view), 75568, 76209 (full flow); all join 15 Dec except
+  76209 (7 Dec).
+- No app bugs. Commit `cbb6af8` (pushed).
+
+### Queries Q1 / Q2 — CLOSED, not raised (user, 2026-12-07)
+
+The user confirmed the payment/refund behaviour below is test-environment only and does not happen in real cases —
+do not raise it as a bug or query. TC_005 and TC_007 step 2 are marked NA (not verifiable on test).
+
+Kept for reference only: `~/Desktop/QA_Documents/Bug Evidence/JIRA_RectifyBranch_Queries.txt` (marked CLOSED) + screenshots in
+`RectifyBranch_Queries/` (01–08, old/new child pairs, all months).
+
+- **Q1:** each old child keeps a credit balance equal to the transferred registration fee. The summary shows Refund 0 and
+  Credit Balance = the fee. Same on all 4: 76244 ₹7,399, 75577 ₹6,399, 76245 ₹7,399, 74188 ₹12,799.
+- **Q2:** every new child (#76285–#76288) shows "Account statement not retrieved for this child!" with every figure 0, and
+  no transferred registration fee. This includes #76287, whose old child 74188 had already joined (04 Dec).
