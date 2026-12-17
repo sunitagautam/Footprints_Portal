@@ -5388,7 +5388,7 @@ Credits Issued were automated earlier.
 
 - **Non Satisfaction Refunds is not complete.** The Add / Approve / Reject tests need children marked Present on the run
   date. On hold until the developer finishes the Child Attendance screen. Its files (`NonSatisfactionRefundsPage.java`,
-  `NonSatisfactionRefundsTest.java`, `NonSatisfactionRefundstestng.xml`) are written but NOT committed. To resume: run
+  `NonSatisfactionRefundsTest.java`, `NonSatisfactionRefundstestng.xml`) are committed (dfd38ad). To resume: run
   with `-DnsrChild=<Regular> -DnsrRejectChild=<Regular> -DnsrCorporateChild=<Corporate>`, all Present that day, then
   commit the screen.
 - **Bugs:** 26 in `~/Desktop/QA_Documents/Bug Evidence/JIRA_Support_FinancialUpdates.txt` (10 Medium, 16 Low), each
@@ -5398,6 +5398,37 @@ Credits Issued were automated earlier.
   options ("All", "Void Invoice"), dated export names, confirms on Billing Setup Update, and one date-time format.
 - **Workbook:** `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Financial_Updates.xlsx`, one sheet per screen,
   QueryLogs Q1–Q52 all still Open.
+
+### Retest after dev fixes (16-Dec-2026) — Iteration 2 filled
+
+- **Fixed:** Update Payments Paid / Voided filter (Q1) and Ownership Franchise (Q2), Delay Penalty Issue On format (Q9);
+  these three queries are Closed. Every other reported bug is still open.
+- **Screen changes, tests updated:**
+  - Payment Disputes confirms "Are you sure you want to add this Call Log?" and, for Resolve, "Are you sure you want to
+    resolve this dispute?".
+  - Update Payments Adjust from Credit Balance:
+    - Tooltip "… Credit Balance (any invoice) - Rs. <x>".
+    - Confirm "₹<used> credit balance will be adjusted against Invoice #<id>. Continue?".
+    - New message "₹<used> adjusted to Invoice #<id>. Remaining due: ₹<x>.".
+  - Security Fee Date From default = today − 31 days.
+  - Payment Disputes Center filter test now picks a grid centre that the filter offers.
+- **New QueryLogs Q60–Q64:**
+
+  | Query | Screen | Issue |
+  |---|---|---|
+  | Q60 | Update Payments | max-rows note gone |
+  | Q61 | Delay Penalty Waivers | Send Link stuck on "Please wait…" (child 64929) |
+  | Q62 | Payment Disputes | 74411 still Pending after 60 days |
+  | Q63 | Backend Update Requests | Billing Setup Update popup child |
+  | Q64 | Payment Disputes | "Paschim Vihar" in the grid but not in the Center filter |
+
+- **Round 2 totals:** 150 TCs retested; 119 pass, 15 fail, 5 on hold, 8 NE, 3 in progress.
+- **Saves on 16-Dec:**
+  - Adjusted 856993 (child 53497, ₹1,800 full) and 856990 (child 40615, ₹1,517 part).
+  - Disputes on demo child 2799.
+- **Fill script:** `_builder_scripts/fill_it2.py` + `overrides.py` + `summary.py`. It reads the scratchpad retest reports,
+  so it is session-only.
+- **Non Satisfaction Refunds** is committed (dfd38ad) but still on hold.
 
 ## Requirements — Account Statement (redesigned UI, 2026-11-19) (`AccountStatement_Testcases.java`)
 
@@ -5608,6 +5639,56 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   Evidence `Bug Evidence/FinancialReports_Invoices/`.
 - Queries Q27 (105 Paid rows show "Revert Credit Adjustment for Unpaid Invoice"), Q28 (Voided filter: 987 "Voided" + 13 "Void").
 - Skipped: TC_016 (no Adjust Excess Payment icon, Q12), TC_022 (access right / user unknown, Q13; `-DinvNoRightUser=` placeholder).
+
+### Re-explored 16-Dec-2026 + five more pages automated 17-Dec-2026 (as Rakesh, read-only)
+
+- **Menu now has 8 items:** Account Statement, **Admissions Report** (`recent_admissions_report`, new — the same page as
+  Sales & Marketing > Admission Sales Reports > Recent Admissions Report), Invoices, Kits Data(GST Format), Upfront
+  Invoice, Plans & Pricing, Discount Usage Report, Online Payments Received. Revenue Report is left out (user).
+- **Workbook** `TC_Financial_Report_Dec2026.xlsx`:
+  - New sheet `TC_AdmissionsReport` (22 TCs). New cases: Kits Data TC_012–014, Upfront TC_010–012, Plans & Pricing
+    TC_013–014.
+  - QueryLogs Q30–Q39; Q22 and Q32 are closed.
+  - Builder: `_builder_scripts/fr_cases.py` + `update_fr_1612.py` + `fill_fr_it1_1712.py`. Importing `build_fr` already
+    renumbers page queries (+8), so don't call `shift_q` again.
+- **Files** (`pages/Support/FinancialReports/`, `testScripts/SupportTests/FinancialReports/`):
+  - Shared base `FinancialReportPage` reads rows cell by cell, so hidden / responsive columns are included. Row data can
+    have more cells than headers.
+  - `KitsDataPage` / `KitsDataTest` (14), `UpfrontInvoicePage` / `UpfrontInvoiceTest` (12),
+    `PlansPricingPage` / `PlansPricingTest` (14), `DiscountUsagePage` / `DiscountUsageTest` (19),
+    `AdmissionsReportPage` / `AdmissionsReportTest` (22).
+  - Suites `<Screen>testng.xml`; `IAutoConstant.*_URL`; `Navigations.goTo…()`.
+  - Each test class relaunches Chrome and retries when the session drops during navigation.
+- **Results 17-Dec:**
+
+  | Screen | Pass | Fail | Skip | Fails |
+  |---|---|---|---|---|
+  | Kits Data | 12 | 0 | 2 | — (no empty month exists Jan 2025 → Dec 2026; access) |
+  | Upfront Invoice | 8 | 2 | 2 | Q23 two rows for one invoice (62545), Q37 download has no Online Payment / Credit Adjustment |
+  | Plans & Pricing | 9 | 3 | 2+2 | Q24 / Q38 Only Doubtful Records (ticked on load but lists a non-doubtful child; cannot untick), Q39 download has no Next Yearly Billing |
+  | Discount Usage | 16 | 0 | 3 | — |
+  | Admissions Report | 18 | 1 | 3 | Q30 "-- Select --" status falls back to Paid |
+
+  Skips are access tests (no user without the right, Q13 / Q33) and saving steps. Saving steps are only opened, never
+  submitted: Set PRT Owner, Set Lead Mapping, Create / Remove Coupon (Q36), Apply Management Discount, Sync from
+  ChargeBee (Q17).
+- **Confirmed live:**
+  - **Kits Data:** Dec 2026 lists kit lines of PI/ invoices. Exempt lines have a blank Tax Amount (Q34). "--Select--"
+    falls back to last month (Q20).
+  - **Upfront Invoice:** "Download report for all records" (`common/download.php?func=downloadUpfrontPaymentInvoice&month=`)
+    → `Upfront_Payment_Invoice_Report_<d_Month_yyyy_HHmmss>.csv`. "--Select--" falls back to last month (Q35).
+  - **Plans & Pricing download:** `Children_Financial_Information_Report_<d_Month_yyyy>.csv`.
+  - **Discount Usage:**
+    - Totals are `<lable>` elements and are now also shown for ALL centres.
+    - Apply Management Discount is disabled until a centre is filtered ("Please select center first to apply management
+      discount").
+    - The table defines 19 columns (4 export-only plan / coupon columns). The CSV header "Monthly Discount  Amount" has a
+      double space.
+  - **Admissions Report:**
+    - A hidden first column "Child Name" is exported instead of the linked Name.
+    - Transfer Case adds a "Transfer Reference" column.
+    - Lead Details shows only on rows with a Lead Reference.
+    - Some Due admissions listed for Nov join in Dec (Q31).
 
 ## Requirements — Rectify Branch Selection (`RectifyBranch_Testscases.java`, re-run 2026-12-07)
 
