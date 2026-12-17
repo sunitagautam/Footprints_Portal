@@ -1779,11 +1779,13 @@ public class AccountStatementPage {
 
     /** Page heading, e.g. "Account Statement" before Generate, "Account Statement (#49149)" after. */
     public String getPageHeading() {
-        try {
-            return driver.findElement(By.cssSelector("h4.clx-task-title")).getText().trim();
-        } catch (Exception e) {
-            return "";
+        // 19-Nov redesign: h4.clx-task-title; since 17-Dec-2026 the page shows the heading as h5.panel-title
+        for (String css : new String[]{"h4.clx-task-title", ".content-wrapper h5.panel-title"}) {
+            for (WebElement h : driver.findElements(By.cssSelector(css))) {
+                try { if (h.isDisplayed() && !h.getText().trim().isEmpty()) return h.getText().trim(); } catch (Exception ignored) { }
+            }
         }
+        return "";
     }
 
     /** Whole header <legend> text as rendered (upper case), with whitespace collapsed. */
@@ -1864,6 +1866,16 @@ public class AccountStatementPage {
         for (WebElement h : driver.findElements(By.tagName("h3"))) {
             String t = h.getText().trim();
             if (!t.isEmpty() && h.isDisplayed()) out.add(t);
+        }
+        // Since 17-Dec-2026 the page has no "Subscriptions / Transactions / Account Summary" h3 headings: derive the
+        // sections from the content that is shown (subscription panels, transactions table, summary table)
+        if (!out.contains("Subscriptions") && !out.contains("Transactions") && !out.contains("Account Summary")) {
+            out.removeIf(t -> t.startsWith("₹"));
+            Object sub = js().executeScript("return /Monthly Subscription|Yearly Subscription/.test(document.body.innerText);");
+            if (Boolean.TRUE.equals(sub)) out.add("Subscriptions");
+            if (!driver.findElements(By.cssSelector("table#lead_data.design_tb:not(.design_tb_sum)")).isEmpty()) out.add("Transactions");
+            if (!driver.findElements(By.cssSelector("table.design_tb_sum")).isEmpty()) out.add("Account Summary");
+            System.out.println("ℹ No section headings on the page — sections taken from the content: " + out);
         }
         return out;
     }

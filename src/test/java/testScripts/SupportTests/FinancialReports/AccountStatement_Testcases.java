@@ -71,9 +71,24 @@ public class AccountStatement_Testcases extends BaseTest {
     }
 
     @BeforeMethod(alwaysRun = true)
-    public void navigateToPage() throws InterruptedException {
-        accountStatementPage.closeModalByJs();
-        navigations.goToAccountStatement();
+    public void navigateToPage() throws Exception {
+        // Chrome 159 on UAT drops the session now and then: relaunch, log in, switch user again, retry (twice at most)
+        for (int attempt = 1; ; attempt++) {
+            try {
+                driver.getTitle();
+                accountStatementPage.closeModalByJs();
+                navigations.goToAccountStatement();
+                break;
+            } catch (org.openqa.selenium.WebDriverException e) {
+                if (attempt > 2) throw e;
+                System.out.println("⚠ Browser session lost (" + e.getClass().getSimpleName() + ") — relaunching");
+                try { driver.quit(); } catch (Exception ignored) { }
+                openBrowser("chrome");
+                acknowledgePolicyNotificationIfPresent();
+                closeNotificationDropdownIfOpen();
+                setUp();
+            }
+        }
         accountStatementPage.hideApiDebugPanel();
         System.out.println("▶ Ready: Account Statement");
     }
