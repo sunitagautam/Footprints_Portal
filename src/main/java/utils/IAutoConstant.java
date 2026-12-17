@@ -28,6 +28,18 @@ public final class IAutoConstant {
     public static final String INVOICES_URL =
             "https://test-franchise.footprintseducation.in/invoices";
 
+    // Support → Financial Reports (read-only report pages, automated 2026-12-16)
+    public static final String KITS_DATA_URL =
+            "https://test-franchise.footprintseducation.in/kit_finance_data";
+    public static final String UPFRONT_INVOICE_URL =
+            "https://test-franchise.footprintseducation.in/upfront_payment_invoice";
+    public static final String PLANS_PRICING_URL =
+            "https://test-franchise.footprintseducation.in/child_financial_info";
+    public static final String DISCOUNT_USAGE_URL =
+            "https://test-franchise.footprintseducation.in/discount_usage";
+    public static final String ADMISSIONS_REPORT_URL =
+            "https://test-franchise.footprintseducation.in/recent_admissions_report";
+
     // Settings → Email View — confirmed live (2026-09-22): only the Rakesh
     // user has access to this screen (not other switched-to users like
     // Jaydeep Kar).

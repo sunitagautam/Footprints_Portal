@@ -525,4 +525,44 @@ public class Navigations {
         System.out.println("✅ Navigated to: Security Offsetting");
         Thread.sleep(1500);
     }
+
+    // ✅ Support → Financial Reports → Kits Data (GST Format) — direct URL
+    public void goToKitsData() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.KITS_DATA_URL);
+        System.out.println("✅ Navigated to: Kits Data (GST Format)");
+        Thread.sleep(1500);
+    }
+
+    // ✅ Support → Financial Reports → Upfront Invoice — direct URL
+    public void goToUpfrontInvoice() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.UPFRONT_INVOICE_URL);
+        System.out.println("✅ Navigated to: Upfront Invoice");
+        Thread.sleep(1500);
+    }
+
+    // ✅ Support → Financial Reports → Plans & Pricing — direct URL
+    public void goToPlansPricing() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PLANS_PRICING_URL);
+        System.out.println("✅ Navigated to: Plans & Pricing");
+        Thread.sleep(1500);
+    }
+
+    // ✅ Support → Financial Reports → Discount Usage Report — direct URL
+    public void goToDiscountUsage() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.DISCOUNT_USAGE_URL);
+        System.out.println("✅ Navigated to: Discount Usage Report");
+        Thread.sleep(1500);
+    }
+
+    // ✅ Support → Financial Reports → Admissions Report — direct URL
+    public void goToAdmissionsReport() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.ADMISSIONS_REPORT_URL);
+        System.out.println("✅ Navigated to: Admissions Report");
+        Thread.sleep(1500);
+    }
 }
