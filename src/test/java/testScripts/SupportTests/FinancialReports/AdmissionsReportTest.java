@@ -8,6 +8,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pages.Navigations;
 import pages.Support.FinancialReports.AdmissionsReportPage;
+import pages.Support.FinancialReports.FinancialReportPage;
 import utils.BaseTest;
 
 import java.io.File;
@@ -36,6 +37,8 @@ public class AdmissionsReportTest extends BaseTest {
 
     Navigations navigations;
     AdmissionsReportPage page;
+    // SC_005_TC_010: chip counts recorded around the PRT Owner saves of SC_002_TC_003
+    private final Map<String, String> prtChange = new LinkedHashMap<>();
 
     @BeforeClass(alwaysRun = true)
     public void setUp() throws Exception {
@@ -280,6 +283,8 @@ public class AdmissionsReportTest extends BaseTest {
 
         // Save another partner
         String[] other;
+        paid(month);
+        Map<String, Integer> chipsBefore = chipCounts();
         page.openPrtOwnerPopup(child);
         page.waitForPrtForm();
         other = page.getPartnerOptions().stream().map(o -> o.split("\\|", 2)).filter(o -> !o[0].equals(ownerId) && !o[1].equals(owner)).findFirst().orElseThrow(() -> new SkipException("No other partner"));
@@ -290,6 +295,7 @@ public class AdmissionsReportTest extends BaseTest {
         page.search(child);
         String now = page.getRows(1).get(0).get("PRT Owner");
         Reporter.log("   Set " + other[1] + " (#" + other[0] + ") → '" + msg + "' | grid now: " + now, true);
+        Map<String, Integer> chipsAfterSet = chipCounts();
 
         // Restore the original partner whatever happened above
         page.openPrtOwnerPopup(child);
@@ -301,6 +307,12 @@ public class AdmissionsReportTest extends BaseTest {
         page.search(child);
         String restored = page.getRows(1).get(0).get("PRT Owner");
         Reporter.log("   Restore " + owner + " → '" + back + "' | grid now: " + restored, true);
+        Map<String, Integer> chipsAfterRestore = chipCounts();
+        prtChange.put("old", owner); prtChange.put("new", other[1]);
+        prtChange.put("before", chipsBefore.toString()); prtChange.put("afterSet", chipsAfterSet.toString()); prtChange.put("afterRestore", chipsAfterRestore.toString());
+        prtChange.put("oldBefore", String.valueOf(chipsBefore.getOrDefault(owner, 0))); prtChange.put("newBefore", String.valueOf(chipsBefore.getOrDefault(other[1], 0)));
+        prtChange.put("oldAfterSet", String.valueOf(chipsAfterSet.getOrDefault(owner, 0))); prtChange.put("newAfterSet", String.valueOf(chipsAfterSet.getOrDefault(other[1], 0)));
+        prtChange.put("same", String.valueOf(chipsBefore.equals(chipsAfterRestore)));
 
         Assert.assertEquals(msg, "PRT Owner Set Successfully", "❌ Save message");
         Assert.assertEquals(now, other[1], "❌ PRT Owner not updated in the grid");
@@ -454,5 +466,197 @@ public class AdmissionsReportTest extends BaseTest {
         Assert.assertTrue(paths.contains("Sales & Marketing > Admission Sales Reports > Recent Admissions Report") && paths.contains("Support > Financial Reports > Admissions Report"),
                 "❌ Both menu items should open /recent_admissions_report: " + paths);
         Reporter.log("✅ SC_004_TC_002 PASSED (same URL, so same screen and data)", true);
+    }
+
+    // ════════════════════════════════════════════════════════════════════
+    //  SC_005 — "Admissions by PRT Owner" section (cases written 17-Dec-2026)
+    // ════════════════════════════════════════════════════════════════════
+    // ✅ Chips as agent → count (search box cleared first; the section does not follow it anyway)
+    private Map<String, Integer> chipCounts() {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (String c : page.getPrtChips()) { String[] p = c.split("\\|"); m.put(p[0], Integer.parseInt(p[1])); }
+        return m;
+    }
+
+    // ✅ Admissions per PRT Owner in the admissions table (all rows, empty owner excluded)
+    private Map<String, Integer> gridOwnerCounts() {
+        Map<String, Integer> m = new TreeMap<>();
+        for (Map<String, String> r : page.getRows(0)) if (!r.get("PRT Owner").isEmpty()) m.merge(r.get("PRT Owner"), 1, Integer::sum);
+        return m;
+    }
+
+    private Map<String, Integer> agentTableCounts(FinancialReportPage agents) {
+        Map<String, Integer> m = new TreeMap<>();
+        for (Map<String, String> r : agents.getRows(0)) m.put(r.get("Agent"), Integer.parseInt(r.get("Admissions")));
+        return m;
+    }
+
+    @Test(priority = 30, description = "SC_005_TC_001 — PRT Owner section default view")
+    public void sc005_tc001_prtSectionView() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_001 — PRT Owner section", true);
+        paid(month);
+        FinancialReportPage agents = page.agentTable();
+        Reporter.log("   Shown " + page.isPrtSectionShown() + " | chips " + page.getPrtChips().size() + " " + page.getPrtChips().stream().limit(4).collect(Collectors.toList())
+                + " | table " + agents.getHeaders() + " " + agents.getInfoText() + " | export " + agents.getExportButtons(), true);
+        Assert.assertTrue(page.isPrtSectionShown(), "❌ Section not shown");
+        Assert.assertFalse(page.getPrtChips().isEmpty(), "❌ No chips");
+        Assert.assertTrue(page.getPrtChips().stream().allMatch(c -> c.matches("[^|]+\\|\\d+\\|\\d+")), "❌ Chip format " + page.getPrtChips());
+        Assert.assertEquals(agents.getHeaders(), Arrays.asList("Agent", "Admissions"), "❌ Agent table columns");
+        Assert.assertEquals(agents.getPageLength(), 5, "❌ Agent table page length");
+        Assert.assertTrue(agents.getInfoText().matches("Showing 1 to 5 of \\d+ entries"), "❌ Info " + agents.getInfoText());
+        Assert.assertTrue(agents.getExportButtons().get(0).startsWith("Download Data"), "❌ Download Data button");
+        Reporter.log("✅ SC_005_TC_001 PASSED", true);
+    }
+
+    @Test(priority = 31, description = "SC_005_TC_002 — PRT Owner section hidden when no owner")
+    public void sc005_tc002_prtSectionHidden() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_002 — Section hidden", true);
+        page.filter("Paid", "excluding_transfer", TYPES, YearMonth.now().toString(), "");
+        int current = page.getTotalCount();
+        boolean shownCurrent = page.isPrtSectionShown();
+        page.filter("Due", "excluding_transfer", TYPES, month, "");
+        long dueWithOwner = page.getRows(0).stream().filter(r -> !r.get("PRT Owner").isEmpty()).count();
+        Reporter.log("   " + YearMonth.now() + " Paid: " + current + " admissions, section shown " + shownCurrent
+                + " | " + month + " Due: " + page.getTotalCount() + " admissions (" + dueWithOwner + " with an owner), section shown " + page.isPrtSectionShown(), true);
+        if (current == 0) Assert.assertFalse(shownCurrent, "❌ Section shown with 0 admissions");
+        if (dueWithOwner == 0) Assert.assertFalse(page.isPrtSectionShown(), "❌ Section shown although no admission has an owner");
+        if (current != 0 && dueWithOwner != 0) throw new SkipException("Both checks have owners today");
+        Reporter.log("✅ SC_005_TC_002 PASSED", true);
+    }
+
+    @Test(priority = 32, description = "SC_005_TC_003 — PRT Owner counts")
+    public void sc005_tc003_prtCounts() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_003 — Counts", true);
+        paid(month);
+        Map<String, Integer> grid = gridOwnerCounts(), chips = new TreeMap<>(chipCounts()), table = agentTableCounts(page.agentTable());
+        int sum = grid.values().stream().mapToInt(Integer::intValue).sum();
+        Reporter.log("   Grid " + grid.size() + " agents / " + sum + " admissions | chips " + chips.size() + " | table " + table.size(), true);
+        Assert.assertEquals(page.getPrtChips().size(), chips.size(), "❌ An agent has more than one chip");
+        Assert.assertEquals(chips, grid, "❌ Chips ≠ admissions table");
+        Assert.assertEquals(table, grid, "❌ Agent table ≠ admissions table");
+        Reporter.log("✅ SC_005_TC_003 PASSED", true);
+    }
+
+    @Test(priority = 33, description = "SC_005_TC_004 — Admissions without a PRT Owner")
+    public void sc005_tc004_withoutOwner() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_004 — Without owner", true);
+        paid(month);
+        int total = page.getTotalCount(), section = chipCounts().values().stream().mapToInt(Integer::intValue).sum();
+        boolean unassigned = chipCounts().keySet().stream().anyMatch(k -> k.toLowerCase().matches(".*(unassigned|no owner|not assigned).*"));
+        Reporter.log("   " + total + " admissions | section adds up to " + section + " | without owner " + (total - section) + " | 'Unassigned' chip " + unassigned, true);
+        if (section == total || unassigned) { Reporter.log("✅ SC_005_TC_004 PASSED", true); return; }
+        throw new SkipException("On hold — QueryLogs Q40: " + (total - section) + " admissions without a PRT Owner are not shown (section " + section + " of " + total + ")");
+    }
+
+    @Test(priority = 34, description = "SC_005_TC_005 — PRT Owner section follows the filters")
+    public void sc005_tc005_followsFilters() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_005 — Follows the filters", true);
+        paid(month);
+        Map<String, Integer> all = chipCounts();
+        page.filter("Paid", "", TYPES, month, "Corporate");
+        Map<String, Integer> corp = new TreeMap<>(chipCounts());
+        Reporter.log("   ALL " + all.size() + " agents → Corporate " + corp, true);
+        Assert.assertEquals(corp, gridOwnerCounts(), "❌ Section ≠ filtered admissions");
+        Assert.assertEquals(agentTableCounts(page.agentTable()), gridOwnerCounts(), "❌ Agent table ≠ filtered admissions");
+        Assert.assertNotEquals(corp, new TreeMap<>(all), "❌ Section did not change with the filters");
+        Reporter.log("✅ SC_005_TC_005 PASSED", true);
+    }
+
+    @Test(priority = 35, description = "SC_005_TC_006 — Table search does not change the section")
+    public void sc005_tc006_tableSearch() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_006 — Table search", true);
+        paid(month);
+        Map<String, Integer> before = chipCounts();
+        String id = page.getRows(1).get(0).get("Child Id");
+        page.search(id);
+        Reporter.log("   Search " + id + " → table " + page.getRowCount() + " row(s) | section " + chipCounts().size() + " agents (before " + before.size() + ")", true);
+        Assert.assertEquals(page.getRowCount(), 1, "❌ Table search");
+        Assert.assertEquals(chipCounts(), before, "❌ Section changed with the table search");
+        Reporter.log("✅ SC_005_TC_006 PASSED", true);
+    }
+
+    @Test(priority = 36, description = "SC_005_TC_007 — Agent table search")
+    public void sc005_tc007_agentSearch() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_007 — Agent table search", true);
+        paid(month);
+        FinancialReportPage agents = page.agentTable();
+        String agent = agents.getRows(1).get(0).get("Agent");
+        agents.search(agent);
+        List<Map<String, String>> rows = agents.getRows(0);
+        Reporter.log("   '" + agent + "' → " + rows, true);
+        Assert.assertTrue(!rows.isEmpty() && rows.stream().allMatch(r -> r.get("Agent").contains(agent)), "❌ Search " + agent);
+        agents.search("zzqq no such agent");
+        Assert.assertEquals(agents.getEmptyMessage(), "No matching records found", "❌ No-match message");
+        Reporter.log("✅ SC_005_TC_007 PASSED", true);
+    }
+
+    @Test(priority = 37, description = "SC_005_TC_008 — Agent table pagination / sorting")
+    public void sc005_tc008_agentPagingSorting() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_008 — Agent table paging / sorting", true);
+        paid(month);
+        FinancialReportPage agents = page.agentTable();
+        Assert.assertEquals(agents.getOrder(), "[[0,\"asc\"]]", "❌ Default order");
+        int total = agents.getTotalCount();
+        Assert.assertTrue(total > 5, "❌ Not enough agents to page (" + total + ")");
+        agents.nextPage();
+        Assert.assertEquals(agents.getCurrentPage(), 2, "❌ Next");
+        Assert.assertTrue(agents.getInfoText().startsWith("Showing 6 to " + Math.min(10, total) + " of"), "❌ Info " + agents.getInfoText());
+        agents.previousPage();
+        Map<String, Comparator<String>> cmps = new LinkedHashMap<>();
+        cmps.put("Agent", String.CASE_INSENSITIVE_ORDER);
+        cmps.put("Admissions", Comparator.comparingInt(Integer::parseInt));
+        for (Map.Entry<String, Comparator<String>> e : cmps.entrySet())
+            for (String dir : Arrays.asList("asc", "desc")) {
+                String order = agents.sortBy(e.getKey());
+                if (!order.contains("\"" + dir + "\"")) agents.sortBy(e.getKey());
+                List<String> col = agents.getRows(0).stream().map(r -> r.get(e.getKey())).collect(Collectors.toList());
+                List<String> sorted = new ArrayList<>(col);
+                sorted.sort(dir.equals("asc") ? e.getValue() : e.getValue().reversed());
+                Assert.assertEquals(col, sorted, "❌ " + e.getKey() + " not sorted " + dir);
+            }
+        Reporter.log("   " + total + " agents; 5 per page, Next / Previous, Agent and Admissions sort OK", true);
+        Reporter.log("✅ SC_005_TC_008 PASSED", true);
+    }
+
+    @Test(priority = 38, description = "SC_005_TC_009 — Agent table Download Data")
+    public void sc005_tc009_agentDownload() throws Exception {
+        Reporter.log("▶ SC_005_TC_009 — Agent Download Data", true);
+        paid(month);
+        FinancialReportPage agents = page.agentTable();
+        Map<String, Integer> table = agentTableCounts(agents);
+        String prefix = "PRT_Admission_Status_" + LocalDate.now().format(DateTimeFormatter.ofPattern("dd_MM_yyyy"));
+        File f = agents.downloadExport(prefix);
+        Assert.assertNotNull(f, "❌ No " + prefix + "*.csv");
+        List<String> lines = Files.readAllLines(f.toPath()).stream().filter(l -> !l.trim().isEmpty()).collect(Collectors.toList());
+        Map<String, Integer> file = new TreeMap<>();
+        for (String l : lines.subList(1, lines.size())) { String[] p = l.replace("\"", "").split(","); file.put(p[0].trim(), Integer.parseInt(p[1].trim())); }
+        Reporter.log("   " + f.getName() + " | header " + lines.get(0) + " | " + file.size() + " rows (table " + table.size() + ")", true);
+        Assert.assertTrue(lines.get(0).replace("\uFEFF", "").equals("\"Agent\",\"Admissions\""), "❌ Header " + lines.get(0));
+        Assert.assertEquals(file, table, "❌ File ≠ Agent table");
+        Reporter.log("✅ SC_005_TC_009 PASSED", true);
+    }
+
+    @Test(priority = 39, description = "SC_005_TC_010 — Counts after a PRT Owner change")
+    public void sc005_tc010_countsAfterOwnerChange() {
+        Reporter.log("▶ SC_005_TC_010 — Counts after a PRT Owner change", true);
+        if (prtChange.isEmpty()) throw new SkipException("Runs with SC_002_TC_003 (Set PRT Owner) in the same run");
+        Reporter.log("   " + prtChange.get("old") + " " + prtChange.get("oldBefore") + " → " + prtChange.get("oldAfterSet") + " | " + prtChange.get("new") + " "
+                + prtChange.get("newBefore") + " → " + prtChange.get("newAfterSet") + " | restored = before: " + prtChange.get("same"), true);
+        Assert.assertEquals(Integer.parseInt(prtChange.get("oldAfterSet")), Integer.parseInt(prtChange.get("oldBefore")) - 1, "❌ Old partner's count not −1");
+        Assert.assertEquals(Integer.parseInt(prtChange.get("newAfterSet")), Integer.parseInt(prtChange.get("newBefore")) + 1, "❌ New partner's count not +1");
+        Assert.assertEquals(prtChange.get("same"), "true", "❌ Counts after restore ≠ before: " + prtChange.get("before") + " vs " + prtChange.get("afterRestore"));
+        Reporter.log("✅ SC_005_TC_010 PASSED", true);
+    }
+
+    @Test(priority = 40, description = "SC_005_TC_011 — Chips are display-only")
+    public void sc005_tc011_chipsDisplayOnly() throws InterruptedException {
+        Reporter.log("▶ SC_005_TC_011 — Chips display-only", true);
+        paid(month);
+        List<String> names = page.getPrtChips().stream().map(c -> c.split("\\|")[0]).collect(Collectors.toList());
+        List<String> byName = new ArrayList<>(names); byName.sort(String.CASE_INSENSITIVE_ORDER);
+        Reporter.log("   Clickable " + page.isAnyChipClickable() + " | sorted by name " + names.equals(byName) + " | first " + names.stream().limit(5).collect(Collectors.toList()) + " (UI: not sorted)", true);
+        Assert.assertFalse(page.isAnyChipClickable(), "❌ A chip is a link / has an action");
+        Assert.assertEquals(new TreeSet<>(names), new TreeSet<>(agentTableCounts(page.agentTable()).keySet()), "❌ Chips ≠ Agent table rows");
+        Reporter.log("✅ SC_005_TC_011 PASSED", true);
     }
 }

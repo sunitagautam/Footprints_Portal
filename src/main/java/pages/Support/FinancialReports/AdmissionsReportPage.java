@@ -142,4 +142,30 @@ public class AdmissionsReportPage extends FinancialReportPage {
         }
         return "";
     }
+
+    // ════════════════ "Admissions by PRT Owner" section (below the table) ════════════════
+    // h2 "Admissions by PRT Owner" + chips div.prt_ownerAdmissionCountDetails > span > b (agent) + span.clx-pill
+    // .leadOwnerList_<ownerId> (count); table table.datatable_prt_admissions (Agent | Admissions) — use agentTable().
+    public static final String AGENT_TABLE = "table.datatable_prt_admissions";
+
+    public boolean isPrtSectionShown() {
+        return Boolean.TRUE.equals(js().executeScript("var h=[].filter.call(document.querySelectorAll('h2'),function(e){return /Admissions by PRT Owner/.test(e.textContent);})[0]; return !!(h && h.offsetWidth>0);"));
+    }
+
+    // ✅ Chips in page order: "<agent>|<count>|<ownerId>"
+    public List<String> getPrtChips() {
+        return strings(js().executeScript("return [].map.call(document.querySelectorAll('.prt_ownerAdmissionCountDetails span.clx-pill'),function(p){var b=p.parentElement.querySelector('b');"
+                + " return (b?b.textContent.trim():'')+'|'+p.textContent.trim()+'|'+((p.className.match(/leadOwnerList_(\\d+)/)||[])[1]||'');});"));
+    }
+
+    // ✅ True when a chip is (inside) a link / button or has a click handler
+    public boolean isAnyChipClickable() {
+        return Boolean.TRUE.equals(js().executeScript("return [].some.call(document.querySelectorAll('.prt_ownerAdmissionCountDetails span.clx-pill'),function(p){var s=p.parentElement;"
+                + " return !!(s.closest('a,button') || (window.jQuery && (jQuery._data(s,'events')||jQuery._data(p,'events'))));});"));
+    }
+
+    // ✅ The Agent table as a FinancialReportPage (search, paging, sorting, rows, export of that table)
+    public FinancialReportPage agentTable() {
+        return new FinancialReportPage(driver, AGENT_TABLE, url);
+    }
 }

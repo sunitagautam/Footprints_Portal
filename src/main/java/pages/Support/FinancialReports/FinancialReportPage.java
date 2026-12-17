@@ -240,7 +240,9 @@ public class FinancialReportPage {
     public File downloadExport(String fileStartsWith) throws InterruptedException {
         hideApiDebugPanel();
         long start = System.currentTimeMillis();
-        js().executeScript("var b=document.querySelector('.dt-buttons .dt-button, .dt-buttons a, .dt-buttons button'); b.click();");
+        // The export button of THIS table (a page can have several DataTables, each with its own buttons)
+        js().executeScript("var t=document.querySelector(arguments[0]); var w=t?t.closest('.dataTables_wrapper'):null;"
+                + " var b=(w&&w.querySelector('.dt-buttons .dt-button, .dt-buttons a, .dt-buttons button'))||document.querySelector('.dt-buttons .dt-button, .dt-buttons a, .dt-buttons button'); b.click();", table);
         System.out.println("▶ Download clicked");
         return waitForDownload(fileStartsWith, start);
     }
