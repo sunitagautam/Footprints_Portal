@@ -5667,7 +5667,7 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   | Upfront Invoice | 10 | 0 | 2 | Findings logged only — the upfront payment feature has been removed, the report lists old data (user, 17-Dec): Q23 two rows for one invoice (62545), Q37 download without Online Payment / Credit Adjustment, Q35 — all closed, not raised |
   | Plans & Pricing | 10 | 1 | 2+2 | TC_009: download has no Next Yearly Billing (Q39) and joins several doubtful reasons with no separator (Q38) |
   | Discount Usage | 16 | 0 | 3 | — |
-  | Admissions Report | 18 | 1 | 3 | Q30 "-- Select --" status falls back to Paid |
+  | Admissions Report | 19 | 1 | 2 | Q30 "-- Select --" status falls back to Paid (reproduced by the user and with real clicks) |
 
   Skips are access tests (no user without the right, Q13 / Q33) and saving steps. Saving steps are only opened, never
   submitted: Set PRT Owner, Set Lead Mapping, Create / Remove Coupon (Q36), Apply Management Discount, Sync from
@@ -5696,6 +5696,15 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
     - Transfer Case adds a "Transfer Reference" column.
     - Lead Details shows only on rows with a Lead Reference.
     - Some Due admissions listed for Nov join in Dec (Q31).
+    - **Set PRT Owner (save approved by the user, 17-Dec):** the popup opens with the CURRENT owner selected (not the
+      placeholder), so clicking Submit straight away re-saves the same owner. The placeholder gives "This field is
+      required.". A save → "PRT Owner Set Successfully" (POST `CRM_SERVER_URL/api/sales_report/updateAdmissionOwner/`,
+      `notify_mail=yes` → each save mails), then the page reloads. Wait for `jQuery('#frm_lead_owner').data('validator')`
+      before clicking, or the form posts natively. `sc002_tc003` sets child 75927 to Aakanksha Chopra (#14706) and back
+      to Mandeep Pahal (#4330).
+    - **Set Lead Mapping save:** no UAT child has a lead matching the parents' contacts (all "No Lead found") — skipped.
+    - **Not covered by any test case yet:** the "Admissions by PRT Owner" section under the table (per-partner counts +
+      an Agent table with its own Download Data).
 
 ## Requirements — Rectify Branch Selection (`RectifyBranch_Testscases.java`, re-run 2026-12-07)
 
