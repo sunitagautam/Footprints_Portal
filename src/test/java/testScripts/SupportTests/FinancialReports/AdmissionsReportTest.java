@@ -21,8 +21,9 @@ import java.util.stream.Collectors;
 // ═══════════════════════════════════════════════════════════════
 // ADMISSIONS REPORT (Support → Financial Reports → Admissions Report, /recent_admissions_report) — read-only report
 // Test cases: TC_Financial_Report_Dec2026.xlsx, sheet TC_AdmissionsReport (SC_001_TC_001 – SC_004_TC_002), written from
-// the live screen (16-Dec-2026). Runs as Rakesh. Nothing is saved: Set PRT Owner and Set Lead Mapping popups are
-// opened and closed, never submitted.
+// the live screen (16-Dec-2026). Runs as Rakesh. Saves (approved 17-Dec-2026): SC_002_TC_003 sets another PRT Owner on
+// one child and sets the original back (each save mails the partner). Set Lead Mapping is only opened — no UAT child has
+// a matching lead.
 // Overrides: -DarMonth=yyyy-MM (data month, default last month), -DarMonth2=yyyy-MM (default two months back).
 // ═══════════════════════════════════════════════════════════════
 public class AdmissionsReportTest extends BaseTest {
@@ -252,16 +253,59 @@ public class AdmissionsReportTest extends BaseTest {
     @Test(priority = 12, description = "SC_002_TC_003 — Set PRT Owner")
     public void sc002_tc003_setPrtOwner() throws InterruptedException {
         Reporter.log("▶ SC_002_TC_003 — Set PRT Owner", true);
+        // Saves on UAT (approved by the user, 17-Dec-2026): sets another partner, then sets the original back.
+        // Each save sends a notification mail (notify_mail=yes).
         paid(month);
-        String text = page.openPopup("table.datatable_recent_admissions a[title='Set PRT Owner']");
+        Map<String, String> row = page.getRows(0).stream().filter(r -> !r.get("PRT Owner").isEmpty()).findFirst().orElse(null);
+        if (row == null) throw new SkipException("No row with a PRT Owner in " + month);
+        String child = row.get("Child Id"), name = row.get("Name"), owner = row.get("PRT Owner"), ownerId = page.getPrtOwnerId(child);
+        Reporter.log("   Child " + child + " " + name + " | PRT Owner " + owner + " (#" + ownerId + ")", true);
+
+        // Popup default view: opens with the current owner selected
+        String text = page.openPrtOwnerPopup(child);
+        page.waitForPrtForm();
         List<String> owners = page.getPopupOptions("owner_id");
-        Reporter.log("   " + text.substring(0, Math.min(120, text.length())) + " | " + owners.size() + " options | fields " + page.getPopupFields(), true);
+        String preselected = page.getSelectedPartner();
+        Reporter.log("   Popup for " + page.getPopupAdmissionId() + " | " + owners.size() + " options | selected " + preselected, true);
         Assert.assertTrue(text.toUpperCase().contains("UPDATE ADMISSION PARENTING PARTNER"), "❌ Title " + text);
         Assert.assertEquals(owners.get(0), "--Select Parenting Partner--", "❌ Placeholder");
-        Assert.assertTrue(owners.size() > 1, "❌ No partners");
-        Assert.assertTrue(page.getPopupFields().contains("BUTTON#step2_form"), "❌ Submit button");
+        Assert.assertEquals(page.getPopupAdmissionId(), child, "❌ Popup is for another child");
+        Assert.assertEquals(preselected, ownerId + "|" + owner, "❌ Current owner not preselected");
+
+        // Validation: pick the placeholder → Submit
+        String error = page.submitPrtOwner("");
+        Reporter.log("   Placeholder → Submit → '" + error + "'", true);
+        Assert.assertEquals(error, "This field is required.", "❌ Validation message");
         page.closePopup();
-        throw new SkipException("Popup default view checked; Submit (empty / with a partner) saves — not run without approval");
+
+        // Save another partner
+        String[] other;
+        page.openPrtOwnerPopup(child);
+        page.waitForPrtForm();
+        other = page.getPartnerOptions().stream().map(o -> o.split("\\|", 2)).filter(o -> !o[0].equals(ownerId) && !o[1].equals(owner)).findFirst().orElseThrow(() -> new SkipException("No other partner"));
+        Assert.assertEquals(page.getPopupAdmissionId(), child, "❌ Popup is for another child (save)");
+        String msg = page.submitPrtOwner(other[0]);
+        Thread.sleep(3000);
+        paid(month);
+        page.search(child);
+        String now = page.getRows(1).get(0).get("PRT Owner");
+        Reporter.log("   Set " + other[1] + " (#" + other[0] + ") → '" + msg + "' | grid now: " + now, true);
+
+        // Restore the original partner whatever happened above
+        page.openPrtOwnerPopup(child);
+        page.waitForPrtForm();
+        Assert.assertEquals(page.getPopupAdmissionId(), child, "❌ Popup is for another child (restore)");
+        String back = ownerId.equals("0") ? "(no original owner — left as set)" : page.submitPrtOwner(ownerId);
+        Thread.sleep(3000);
+        paid(month);
+        page.search(child);
+        String restored = page.getRows(1).get(0).get("PRT Owner");
+        Reporter.log("   Restore " + owner + " → '" + back + "' | grid now: " + restored, true);
+
+        Assert.assertEquals(msg, "PRT Owner Set Successfully", "❌ Save message");
+        Assert.assertEquals(now, other[1], "❌ PRT Owner not updated in the grid");
+        Assert.assertEquals(restored, owner, "❌ Original PRT Owner not restored — set it back by hand for child " + child);
+        Reporter.log("✅ SC_002_TC_003 PASSED", true);
     }
 
     @Test(priority = 13, description = "SC_002_TC_004 — Set Lead Mapping")
@@ -274,7 +318,7 @@ public class AdmissionsReportTest extends BaseTest {
         Assert.assertTrue(text.contains("#" + id), "❌ Child in the popup");
         Assert.assertTrue(text.contains("Father Details") && text.contains("Mother Details"), "❌ Parent details");
         page.closePopup();
-        throw new SkipException("Popup default view checked; mapping a lead saves — not run without approval");
+        throw new SkipException("Popup default view checked; no Nov 2026 child has a lead matching the parents' contacts on UAT (all 'No Lead found'), so the mapping save cannot be tested");
     }
 
     @Test(priority = 14, description = "SC_002_TC_005 — Lead Details link")

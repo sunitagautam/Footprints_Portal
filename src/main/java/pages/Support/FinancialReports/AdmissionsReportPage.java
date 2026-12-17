@@ -79,4 +79,67 @@ public class AdmissionsReportPage extends FinancialReportPage {
                 + " return dt.rows({search:'applied'}).indexes().toArray().map(function(ri){ var c=dt.cell(ri,L).node(); var r=dt.row(ri).node();"
                 + "  return (c?c.textContent.trim():'')+'|'+(r && r.querySelector(\"a[title='Lead Details']\") ? 'link' : 'none'); });"));
     }
+
+    // ════════════════ Set PRT Owner (saves) ════════════════
+    // Popup "Update Admission Parenting Partner": form #frm_lead_owner (hidden admission_id, user_id, notify_mail=yes),
+    // select #owner_id (option value = user id), Submit #step2_form. jQuery validate: owner_id required → label.text-danger.
+    // Save: POST CRM_SERVER_URL/api/sales_report/updateAdmissionOwner/ → flash_message in .lead-update-message, then
+    // window.location.reload() after 0.5 s. A notification mail is sent (notify_mail=yes).
+
+    // ✅ The current owner id from the row's Set PRT Owner link (…&owner=<id>; "0" = none)
+    public String getPrtOwnerId(String childId) {
+        return str("var dt=" + dt() + ", C=arguments[0]; var n=dt.rows().nodes().toArray().filter(function(r){var a=r.querySelector('a[href^=\"pop_child_info\"]'); return a && a.getAttribute('href').indexOf('child_id='+C)>0;})[0];"
+                + " var a=n?n.querySelector(\"a[title='Set PRT Owner']\"):null; var m=a?a.getAttribute('href').match(/owner=(\\d+)/):null; return m?m[1]:'';", childId);
+    }
+
+    public String openPrtOwnerPopup(String childId) throws InterruptedException {
+        search(childId);
+        return openPopup("table.datatable_recent_admissions a[title='Set PRT Owner']");
+    }
+
+    // ✅ Popup: admission id in the hidden field (to check the right child before saving)
+    public String getPopupAdmissionId() {
+        return str("var e=document.querySelector(arguments[0]+' #admission_id'); return e?e.value:'';", POP);
+    }
+
+    // ✅ Popup: [value, text] of the options (placeholder excluded)
+    public List<String> getPartnerOptions() {
+        return strings(js().executeScript("var s=document.querySelector(arguments[0]+' #owner_id'); return s?[].filter.call(s.options,function(o){return o.value;}).map(function(o){return o.value+'|'+o.text.trim();}):[];", POP));
+    }
+
+    // ✅ Waits until the popup's jQuery validate is attached (clicking earlier posts the form natively and reloads the page)
+    public void waitForPrtForm() throws InterruptedException {
+        for (int i = 0; i < 40; i++) {
+            if (Boolean.TRUE.equals(js().executeScript("return !!(window.jQuery && jQuery('#frm_lead_owner').data('validator'));"))) return;
+            Thread.sleep(250);
+        }
+    }
+
+    // ✅ The partner selected in the popup ("value|text") — the popup opens with the current owner selected
+    public String getSelectedPartner() {
+        return str("var s=document.querySelector(arguments[0]+' #owner_id'); if(!s||s.selectedIndex<0) return ''; var o=s.options[s.selectedIndex]; return o.value+'|'+o.text.trim();", POP);
+    }
+
+    // ✅ Picks a partner the way a user does (Select by value; "" = the placeholder), clicks Submit and returns the
+    //    validation error or the success / error message shown before the page reloads ("" = nothing in 10 s)
+    public String submitPrtOwner(String ownerId) throws InterruptedException {
+        hideApiDebugPanel();
+        waitForPrtForm();
+        org.openqa.selenium.support.ui.Select sel = new org.openqa.selenium.support.ui.Select(driver.findElement(org.openqa.selenium.By.cssSelector(POP + " #owner_id")));
+        if (ownerId.isEmpty()) sel.selectByIndex(0); else sel.selectByValue(ownerId);
+        System.out.println("▶ PRT Owner = " + getSelectedPartner() + " → Submit");
+        js().executeScript("window.__qaMsg=''; var t=setInterval(function(){ var f=document.querySelector('.lead-update-message .alert, .lead-update-message .flash-msg, .flash-msg .alert');"
+                + " if(f && f.textContent.trim()){ window.__qaMsg=f.textContent.replace(/\\s+/g,' ').trim(); clearInterval(t);} },50);");
+        driver.findElement(org.openqa.selenium.By.cssSelector(POP + " #step2_form")).click();
+        for (int i = 0; i < 40; i++) {
+            Thread.sleep(250);
+            try {
+                String err = str("var e=document.querySelector(arguments[0]+' label.text-danger'); return e && e.offsetWidth>0 ? e.textContent.trim() : '';", POP);
+                if (!err.isEmpty()) return err;
+                String m = str("return window.__qaMsg || '';");
+                if (!m.isEmpty()) return m;
+            } catch (Exception reloading) { return "(page reloaded before a message was read)"; }
+        }
+        return "";
+    }
 }
