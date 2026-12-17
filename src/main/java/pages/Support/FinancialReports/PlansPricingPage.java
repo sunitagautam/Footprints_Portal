@@ -9,7 +9,9 @@ import java.util.List;
 // Confirmed live 2026-12-16 (as Rakesh):
 // Heading h2 "Children Financial Information Report"; notes 1)–3) (red name / plan / transport). Center
 // #user_center_filter (select2, "--Select Center--" = all; changing it reloads the page), "Only Doubtful Records"
-// #doubtful_row (ticked; label onclick msgHideShowMsg()). Page load ~11 s (12,421 children).
+// #doubtful_row: ticked on first load (all centres — server sends only doubtful children; clicking keeps it ticked and
+// shows a message, by design); after a centre is chosen the page reloads with it UNticked (all children of the centre),
+// and clicking toggles a client-side filter on Something_Wrong. Page load ~11 s (12,421 children).
 // Table table.datatable_child_financial_info: 10 per page (10/25/50/100), order Something_Wrong desc. Columns: Child Id |
 // Name (pop_child_info; red = plan not set) | Center | Program | Monthly Plan (never) | Monthly Plan Amt | Addons | Coupons
 // (create_new_coupon "+" = Create Monthly Plan, .remove_my_coupon = Remove Coupon) | Yearly Plan (never) | Yearly Plan Amt |
@@ -47,6 +49,13 @@ public class PlansPricingPage extends FinancialReportPage {
         driver.findElement(org.openqa.selenium.By.cssSelector("label.checkbox-inline")).click();
         System.out.println("▶ Only Doubtful Records clicked");
         Thread.sleep(3000);
+    }
+
+    // ✅ Visible message under the filters ("" = none). With all centres, clicking "Only Doubtful Records" keeps it ticked
+    //    and shows "You can only see Doubtful Records for all centers. For other records, please choose a center from the
+    //    list!" (msgHideShowMsg — by design)
+    public String getUpdateMessage() {
+        return str("var m=document.querySelector('.update-message'); return m && m.offsetWidth>0 ? m.textContent.replace(/\\s+/g,' ').trim() : '';");
     }
 
     public List<String> getNotes() {

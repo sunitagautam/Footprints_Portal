@@ -105,16 +105,27 @@ public class PlansPricingTest extends BaseTest {
     @Test(priority = 3, description = "SC_001_TC_003 — Only Doubtful Records")
     public void sc001_tc003_onlyDoubtful() throws InterruptedException {
         Reporter.log("▶ SC_001_TC_003 — Only Doubtful Records", true);
+        // All centres: only doubtful children can be shown — clicking keeps the box ticked and shows a message (by design)
+        Assert.assertTrue(page.isDoubtfulTicked(), "❌ Not ticked on first load");
+        int allDoubtful = page.getTotalCount();
+        page.clickDoubtfulLabel();
+        String msg = page.getUpdateMessage();
+        Reporter.log("   All centres: " + allDoubtful + " rows, click → ticked=" + page.isDoubtfulTicked() + ", " + page.getTotalCount() + " rows | message '" + msg + "'", true);
+        Assert.assertTrue(page.isDoubtfulTicked(), "❌ Unticked for all centres");
+        Assert.assertEquals(msg, "You can only see Doubtful Records for all centers. For other records, please choose a center from the list!", "❌ Message");
+        // One centre: the page reloads unticked with every child of the centre; the box toggles the doubtful filter
         page.selectCenter(center);
+        int all = page.getRowCount();
+        Assert.assertFalse(page.isDoubtfulTicked(), "❌ Ticked after choosing a centre");
+        page.clickDoubtfulLabel();
         int doubtful = page.getRowCount();
+        boolean onlyDoubtful = page.getRows(0).stream().allMatch(r -> r.get("Something_Wrong").equals("Doubtful"));
+        Assert.assertTrue(page.isDoubtfulTicked(), "❌ Not ticked after the click");
+        Assert.assertTrue(onlyDoubtful && doubtful <= all, "❌ Ticked list is not only doubtful children");
         page.clickDoubtfulLabel();
-        boolean ticked = page.isDoubtfulTicked();
-        int after = page.getRowCount();
-        Reporter.log("   On load (ticked) " + doubtful + " rows → after clicking the label: ticked=" + ticked + ", " + after + " rows (QueryLogs Q24)", true);
-        Assert.assertFalse(ticked, "❌ Only Doubtful Records stays ticked after clicking it (QueryLogs Q24)");
-        Assert.assertTrue(after >= doubtful, "❌ Fewer rows when unticked");
-        page.clickDoubtfulLabel();
-        Assert.assertTrue(page.isDoubtfulTicked(), "❌ Not ticked again");
+        Reporter.log("   " + center + ": unticked " + all + " → ticked " + doubtful + " (doubtful only) → unticked " + page.getRowCount(), true);
+        Assert.assertFalse(page.isDoubtfulTicked(), "❌ Not unticked again");
+        Assert.assertEquals(page.getRowCount(), all, "❌ Rows not restored");
         Reporter.log("✅ SC_001_TC_003 PASSED", true);
     }
 
@@ -122,6 +133,7 @@ public class PlansPricingTest extends BaseTest {
     public void sc001_tc004_doubtfulReasons() throws InterruptedException {
         Reporter.log("▶ SC_001_TC_004 — Doubtful reasons", true);
         page.selectCenter(center);
+        page.clickDoubtfulLabel(); // a centre opens unticked: tick it
         List<Map<String, String>> rows = page.getRows(0);
         Map<String, Long> reasons = rows.stream().collect(Collectors.groupingBy(r -> r.get("Doubtful Reason"), TreeMap::new, Collectors.counting()));
         Reporter.log("   " + rows.size() + " rows | Something_Wrong " + rows.stream().map(r -> r.get("Something_Wrong")).collect(Collectors.toSet()) + " | reasons " + reasons, true);
@@ -192,8 +204,12 @@ public class PlansPricingTest extends BaseTest {
         // Actions (icons) and Something_Wrong (internal filter column) are not expected in the file
         List<String> missing = COLUMNS.stream().filter(c -> !c.equals("Actions") && !c.equals("Something_Wrong") && !lines.get(0).contains("\"" + c + "\"")).collect(Collectors.toList());
         Reporter.log("   " + f.getName() + " | " + (lines.size() - 1) + " lines (doubtful on screen " + page.getTotalCount() + ") | header " + lines.get(0) + " | missing " + missing, true);
-        Assert.assertTrue(missing.isEmpty(), "❌ File misses columns " + missing);
-        Assert.assertTrue(lines.size() - 1 >= page.getTotalCount(), "❌ Fewer rows than the doubtful ones on screen");
+        // Several doubtful reasons are separate lines on screen; in the file they run together (QueryLogs Q38)
+        List<String> joined = lines.stream().filter(l -> l.matches(".*\\)[A-Z][a-z]+ (billing|Yearly|Fee|discount).*|.*reason[A-Z].*")).map(l -> l.split(",")[0]).collect(Collectors.toList());
+        Reporter.log("   Rows with reasons run together: " + joined.size() + " " + joined.stream().limit(10).collect(Collectors.toList()), true);
+        Assert.assertEquals(lines.size() - 1, page.getTotalCount(), "❌ File rows ≠ children of the centre");
+        Assert.assertTrue(missing.isEmpty(), "❌ File misses columns " + missing + " (QueryLogs Q39)");
+        Assert.assertTrue(joined.isEmpty(), "❌ Doubtful reasons run together in the file for " + joined.stream().limit(10).collect(Collectors.toList()) + " (QueryLogs Q38)");
         Reporter.log("✅ SC_001_TC_009 PASSED", true);
     }
 
