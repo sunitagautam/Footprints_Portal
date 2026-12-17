@@ -26,6 +26,9 @@ import java.util.stream.Collectors;
 // Evidence screenshots for failures: ~/Desktop/QA_Documents/Bug Evidence/FinancialUpdates_SecurityFee/.
 // ═══════════════════════════════════════════════════════════════
 public class SecurityFeeTest extends BaseTest {
+    // Date From default = today − 31 days (changed by 16-Dec-2026; was one calendar month back)
+    private static final LocalDate DEFAULT_FROM = LocalDate.now().minusDays(31);
+
 
     private static final List<String> COLUMNS = Arrays.asList("Child Name", "Description", "Amount Deposit", "Received Date", "Status",
             "Remaining Amount", "Transfer Date", "Refund Details", "Adjusted Amount");
@@ -64,7 +67,7 @@ public class SecurityFeeTest extends BaseTest {
         page = new SecurityFeePage(driver);
         Assert.assertTrue(page.isPageLoaded(), "❌ Security Fee did not load");
         if (!page.getStatusSelected().isEmpty() || !page.getValue("center_selection").equals("All Center")
-                || !LocalDate.parse(page.getValue("date_from"), FILTER_DATE).equals(LocalDate.now().minusMonths(1))) {
+                || !LocalDate.parse(page.getValue("date_from"), FILTER_DATE).equals(DEFAULT_FROM)) {
             page.clickReset();
         }
     }
@@ -98,7 +101,7 @@ public class SecurityFeeTest extends BaseTest {
         Assert.assertEquals(page.getMenuPath(), "Support > Financial Updates > Security Fee", "❌ Menu path");
         Assert.assertEquals(page.getHeading(), "Security Deposit Fee", "❌ Heading");
         Assert.assertEquals(page.getFilterLabels(), Arrays.asList("Date From", "Date To", "Status", "Center"), "❌ Filter labels");
-        Assert.assertEquals(LocalDate.parse(page.getValue("date_from"), FILTER_DATE), LocalDate.now().minusMonths(1), "❌ Date From default");
+        Assert.assertEquals(LocalDate.parse(page.getValue("date_from"), FILTER_DATE), DEFAULT_FROM, "❌ Date From default");
         Assert.assertEquals(LocalDate.parse(page.getValue("date_to"), FILTER_DATE), LocalDate.now(), "❌ Date To default");
         Assert.assertEquals(page.getStatusButtonText(), "-- All --", "❌ Status default");
         Assert.assertEquals(page.getStatusOptions(), Arrays.asList("Deposited=Received", "Transferred=Transferred", "Partially Refunded=Partially Refunded", "Refunded=Refunded"), "❌ Status options");
@@ -196,7 +199,7 @@ public class SecurityFeeTest extends BaseTest {
         page.clickSubmit();
         page.clickReset();
         Reporter.log("   after Reset: " + page.getValue("date_from") + " → " + page.getValue("date_to") + " | " + page.getStatusButtonText() + " | " + page.getValue("center_selection"), true);
-        Assert.assertEquals(LocalDate.parse(page.getValue("date_from"), FILTER_DATE), LocalDate.now().minusMonths(1), "❌ Date From");
+        Assert.assertEquals(LocalDate.parse(page.getValue("date_from"), FILTER_DATE), DEFAULT_FROM, "❌ Date From");
         Assert.assertEquals(page.getStatusButtonText(), "-- All --", "❌ Status");
         Assert.assertEquals(page.getValue("center_selection"), "All Center", "❌ Center");
         Reporter.log("✅ SC001_TC_005 PASSED", true);
