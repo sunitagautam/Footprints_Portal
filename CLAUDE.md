@@ -5665,7 +5665,7 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   |---|---|---|---|---|
   | Kits Data | 12 | 0 | 2 | — (no empty month exists Jan 2025 → Dec 2026; access) |
   | Upfront Invoice | 8 | 2 | 2 | Q23 two rows for one invoice (62545), Q37 download has no Online Payment / Credit Adjustment |
-  | Plans & Pricing | 9 | 3 | 2+2 | Q24 / Q38 Only Doubtful Records (ticked on load but lists a non-doubtful child; cannot untick), Q39 download has no Next Yearly Billing |
+  | Plans & Pricing | 10 | 1 | 2+2 | TC_009: download has no Next Yearly Billing (Q39) and joins several doubtful reasons with no separator (Q38) |
   | Discount Usage | 16 | 0 | 3 | — |
   | Admissions Report | 18 | 1 | 3 | Q30 "-- Select --" status falls back to Paid |
 
@@ -5678,6 +5678,13 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   - **Upfront Invoice:** "Download report for all records" (`common/download.php?func=downloadUpfrontPaymentInvoice&month=`)
     → `Upfront_Payment_Invoice_Report_<d_Month_yyyy_HHmmss>.csv`. "--Select--" falls back to last month (Q35).
   - **Plans & Pricing download:** `Children_Financial_Information_Report_<d_Month_yyyy>.csv`.
+  - **Plans & Pricing "Only Doubtful Records" — BY DESIGN (corrected 17-Dec, Q24 closed):** with all centres it is ticked,
+    only doubtful children are listed, and a click keeps it ticked and shows "You can only see Doubtful Records for all
+    centers. For other records, please choose a center from the list!". After a centre is chosen the page reloads
+    UNticked (all children of the centre), and the box toggles the doubtful filter. The first run's TC_003 / TC_004
+    failures were a test fault.
+  - **Bug reports (17-Dec, not yet reported):** `Bug Evidence/JIRA_Support_FinancialReports.txt` — Q37, Q39 (Medium),
+    Q38, Q30 (Low). Screenshots / files in `Bug Evidence/FinancialReports_<Screen>/`.
   - **Discount Usage:**
     - Totals are `<lable>` elements and are now also shown for ALL centres.
     - Apply Management Discount is disabled until a centre is filtered ("Please select center first to apply management
