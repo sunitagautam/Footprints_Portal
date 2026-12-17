@@ -30,7 +30,7 @@ import java.util.Map;
 // (style color:red / orange). Actions: Call (modal #call_parents_<id>), History (pop_history_view), Update Call Log
 // (comment_list…func=update_call_log), Reslove Dispute (comment_list…func=resolve_dispute); Completed rows: comment_list
 // without func (call history). Call log / resolve form #user_note (#note_text, #add_notes_button), confirm
-// "Are you sure want to add this Call Log ?" → api/customerfinancial/insertComments.
+// "Are you sure you want to add this Call Log?" (resolve: "Are you sure you want to resolve this dispute?") → api/customerfinancial/insertComments.
 // ═══════════════════════════════════════════════════════════════
 public class PaymentDisputesPage {
 

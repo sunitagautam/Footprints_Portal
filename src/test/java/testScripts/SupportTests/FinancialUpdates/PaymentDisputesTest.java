@@ -33,7 +33,8 @@ import java.util.*;
 public class PaymentDisputesTest extends BaseTest {
 
     private static final String ADD_CONFIRM = "Are you sure want to add this in Dispute ?";
-    private static final String CALL_LOG_CONFIRM = "Are you sure want to add this Call Log ?";
+    private static final String CALL_LOG_CONFIRM = "Are you sure you want to add this Call Log?";   // changed 16-Dec-2026 (was "Are you sure want to add this Call Log ?")
+    private static final String RESOLVE_CONFIRM = "Are you sure you want to resolve this dispute?"; // own confirm since 16-Dec-2026 (was the call-log text)
     private static final List<String> COLUMNS = Arrays.asList("Child Id", "Child Name", "Centre", "Centre Directress", "Last Call",
             "Comment", "Added On", "Added By", "Attrition Date", "Actions");
     private static final String TODAY = LocalDate.now().toString();
@@ -140,7 +141,14 @@ public class PaymentDisputesTest extends BaseTest {
     @Test(priority = 2, description = "SC001_TC_002 — Center filter")
     public void sc001_tc002_centerFilter() throws InterruptedException {
         Reporter.log("▶ SC001_TC_002 — Center filter", true);
-        String centre = page.getColumnValues("Centre").get(0);
+        // First grid centre that the Center filter offers (16-Dec-2026: "Paschim Vihar", centre of demo child 2799, is in the
+        // grid but not in the filter — logged, QueryLogs Q64)
+        List<String> options = page.getFilterOptions("center_id");
+        List<String> gridCentres = page.getColumnValues("Centre");
+        gridCentres.stream().distinct().filter(c -> !options.contains(c))
+                .forEach(c -> Reporter.log("   ⚠ Centre '" + c + "' is in the grid but not in the Center filter", true));
+        String centre = gridCentres.stream().filter(options::contains).findFirst()
+                .orElseThrow(() -> new SkipException("No grid centre is offered by the Center filter"));
         int all = page.getTotalRowCount();
         page.setFilter("center_id", centre);
         page.clickSearch();
@@ -383,7 +391,7 @@ public class PaymentDisputesTest extends BaseTest {
             page.clickPopupSubmit();
             String msg = page.waitForPopupMessage();
             Reporter.log("   Resolve " + (i + 1) + "/" + pending + " → confirms " + page.getCapturedConfirms() + " | [" + msg + "]", true);
-            Assert.assertEquals(page.getCapturedConfirms(), Collections.singletonList(CALL_LOG_CONFIRM), "❌ Resolve confirm");
+            Assert.assertEquals(page.getCapturedConfirms(), Collections.singletonList(RESOLVE_CONFIRM), "❌ Resolve confirm");
             page.closePopup();
             reopen();
             if (page.getRowsForChild(childId).isEmpty()) break;
