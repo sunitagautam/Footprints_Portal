@@ -5502,6 +5502,18 @@ Report: `~/Desktop/QA_Documents/Bug Evidence/Bug_AccountStatement_RedesignUI.md`
 bugs, 6 queries, 14 UI suggestions). Not yet reported / committed.
 
 Full run 19-Nov: 41 runs, 38 pass, 1 fail (tooltip bug), 2 skipped. The Emergency Daycare row was later run with 53394 and passes. Workbook:
+
+**Retest 17-Dec-2026 (Iteration 2): 41 runs, 38 pass, 2 fail, 1 skip.**
+- **🐛 Regression — PDF icon does nothing** (`#download_statement`, no click handler, no tab / download / request; child
+  49149, Rakesh and Jaydeep Kar; reproduced manually by the user). Bug 4 (High) in
+  `Bug Evidence/JIRA_Support_FinancialReports.txt`, QueryLogs Q41 in `TC_Financial_Report_Dec2026.xlsx`; SC_001_TC_005 fails.
+- Tooltip bug (Add Charges / Add Credits → "Child Plan") still open; SC_010_TC_003 still needs `-DasRectifyChild=`.
+- **Screen changed:** heading is now `h5.panel-title` (was `h4.clx-task-title`); the "Subscriptions / Transactions /
+  Account Summary" h3 headings are gone (the content is still there); new header icons Subscription History and
+  Billing Setup; Diary Notes not shown for Rakesh (shown for Jaydeep Kar). `getPageHeading()` / `getSectionHeadings()`
+  handle both layouts.
+- `@BeforeMethod` now relaunches Chrome, logs in and switches user again when the session drops (it dropped mid-suite
+  twice on 17-Dec).
 `~/Desktop/QA_Documents/Testcases Scripts/TC_Account_Statement.xlsx`, sheet `TC_AccountStatement`.
 
 - 39 TCs: Iteration 1 has 36 Pass, 1 Fail, 1 Not executed, 1 In progress (Pass 97.3%).
