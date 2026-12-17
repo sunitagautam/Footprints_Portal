@@ -5664,7 +5664,7 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   | Screen | Pass | Fail | Skip | Fails |
   |---|---|---|---|---|
   | Kits Data | 12 | 0 | 2 | — (no empty month exists Jan 2025 → Dec 2026; access) |
-  | Upfront Invoice | 8 | 2 | 2 | Q23 two rows for one invoice (62545), Q37 download has no Online Payment / Credit Adjustment |
+  | Upfront Invoice | 10 | 0 | 2 | Findings logged only — the upfront payment feature has been removed, the report lists old data (user, 17-Dec): Q23 two rows for one invoice (62545), Q37 download without Online Payment / Credit Adjustment, Q35 — all closed, not raised |
   | Plans & Pricing | 10 | 1 | 2+2 | TC_009: download has no Next Yearly Billing (Q39) and joins several doubtful reasons with no separator (Q38) |
   | Discount Usage | 16 | 0 | 3 | — |
   | Admissions Report | 18 | 1 | 3 | Q30 "-- Select --" status falls back to Paid |
@@ -5683,8 +5683,8 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
     centers. For other records, please choose a center from the list!". After a centre is chosen the page reloads
     UNticked (all children of the centre), and the box toggles the doubtful filter. The first run's TC_003 / TC_004
     failures were a test fault.
-  - **Bug reports (17-Dec, not yet reported):** `Bug Evidence/JIRA_Support_FinancialReports.txt` — Q37, Q39 (Medium),
-    Q38, Q30 (Low). Screenshots / files in `Bug Evidence/FinancialReports_<Screen>/`.
+  - **Bug reports (17-Dec, not yet reported):** `Bug Evidence/JIRA_Support_FinancialReports.txt` — Q39 (Medium),
+    Q38, Q30 (Low). Upfront Invoice bugs are not raised (feature removed). Screenshots / files in `Bug Evidence/FinancialReports_<Screen>/`.
   - **Discount Usage:**
     - Totals are `<lable>` elements and are now also shown for ALL centres.
     - Apply Management Discount is disabled until a centre is filtered ("Please select center first to apply management
