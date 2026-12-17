@@ -437,8 +437,8 @@ public class UpdatePaymentsTest extends BaseTest {
         String id = r.get(0), child = r.get(1);
         String tip = page.getActionTooltip(id, ".adjust_credits_button[data-type=credit_adjust]");
         Reporter.log("   Invoice " + id + " child " + child + " | " + tip + " | amount " + r.get(2) + " paid " + r.get(3), true);
-        Assert.assertTrue(tip.matches("Adjust Invoice #" + id + " From Credit Balance Due Amount - Rs\\.[\\d,.]+ Credit Balance - Rs\\. [\\d,.]+"), "❌ Tooltip: " + tip);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Due Amount - Rs\\.([\\d,.]+) Credit Balance - Rs\\. ([\\d,.]+)").matcher(tip);
+        Assert.assertTrue(tip.matches("Adjust Invoice #" + id + " From Credit Balance Due Amount - Rs\\. ?[\\d,.]+ Credit Balance \\(any invoice\\) - Rs\\. ?[\\d,.]+"), "❌ Tooltip: " + tip);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Due Amount - Rs\\. ?([\\d,.]+) Credit Balance \\(any invoice\\) - Rs\\. ?([\\d,.]+)").matcher(tip);
         Assert.assertTrue(m.find());
         double due = amount(m.group(1)), credit = amount(m.group(2));
         Assert.assertEquals(due, amount(r.get(2)) - amount(r.get(3)), 0.01, "❌ Tooltip Due Amount ≠ Amount − Paid");
@@ -446,10 +446,14 @@ public class UpdatePaymentsTest extends BaseTest {
         page.startCapture(true);
         String result = page.clickAdjust(id, "credit_adjust");
         Reporter.log("   Confirms: " + page.getCapturedConfirms() + " | result: " + result + " | message: " + page.getPageMessage(), true);
+        // Confirm + message changed by 16-Dec-2026 (was "This will adjust invoice if any credits lying in customer account, Are you sure you want to do it?")
+        String used = String.format("₹%,.2f", Math.min(due, credit));
         Assert.assertEquals(page.getCapturedConfirms(), Collections.singletonList(
-                "This will adjust invoice if any credits lying in customer account, Are you sure you want to do it?"), "❌ Confirm text");
+                used + " credit balance will be adjusted against Invoice #" + id + ". Continue?"), "❌ Confirm text");
         // (The request capture no longer sees this XHR after the 19-Nov redesign; the icon text is the server's reply)
         Assert.assertEquals(result, "Credits Adjusted", "❌ Adjust result: " + result + " " + page.getPageMessage());
+        Assert.assertEquals(page.getPageMessage(), used + " adjusted to Invoice #" + id + ". Remaining due: "
+                + String.format("₹%,.2f", Math.max(0, due - credit)) + ".", "❌ Adjust message");
 
         // ✅ After reload (the Invoice Status filter ignores Paid — Q1): a full adjust removes the invoice from
         //    Due/Overdue; a part adjust raises its Paid Amount by the credit used
