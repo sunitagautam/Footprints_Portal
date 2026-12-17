@@ -5667,7 +5667,7 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
   | Upfront Invoice | 10 | 0 | 2 | Findings logged only — the upfront payment feature has been removed, the report lists old data (user, 17-Dec): Q23 two rows for one invoice (62545), Q37 download without Online Payment / Credit Adjustment, Q35 — all closed, not raised |
   | Plans & Pricing | 10 | 1 | 2+2 | TC_009: download has no Next Yearly Billing (Q39) and joins several doubtful reasons with no separator (Q38) |
   | Discount Usage | 16 | 0 | 3 | — |
-  | Admissions Report | 19 | 1 | 2 | Q30 "-- Select --" status falls back to Paid (reproduced by the user and with real clicks) |
+  | Admissions Report (+ SC_005) | 29 | 1 | 3 | Q30 "-- Select --" status falls back to Paid (reproduced by the user and with real clicks) |
 
   Skips are access tests (no user without the right, Q13 / Q33) and saving steps. Saving steps are only opened, never
   submitted: Set PRT Owner, Set Lead Mapping, Create / Remove Coupon (Q36), Apply Management Discount, Sync from
@@ -5703,8 +5703,13 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
       before clicking, or the form posts natively. `sc002_tc003` sets child 75927 to Aakanksha Chopra (#14706) and back
       to Mandeep Pahal (#4330).
     - **Set Lead Mapping save:** no UAT child has a lead matching the parents' contacts (all "No Lead found") — skipped.
-    - **Not covered by any test case yet:** the "Admissions by PRT Owner" section under the table (per-partner counts +
-      an Agent table with its own Download Data).
+    - **"Admissions by PRT Owner" section** (below the table; SC_005_TC_001–011 automated 17-Dec — 10 pass, TC_004 skipped
+      on Q40; TC_010 reads the chip counts recorded around SC_002_TC_003's two saves, so run them together): h2 heading + chips `.prt_ownerAdmissionCountDetails span.clx-pill.leadOwnerList_<ownerId>` ("<Agent> <count>",
+      display-only, data order) + table `table.datatable_prt_admissions` (Agent | Admissions, 5 per page, no per-page
+      selector, order Agent asc, Download Data `PRT_Admission_Status_<dd_MM_yyyy><hhmmss>` — 12-hour time, no AM/PM).
+      Shown only when some admission has a PRT Owner (hidden for 0 admissions and for Due). Counts = grid PRT Owner
+      counts; admissions with no owner are not shown (Nov Paid 171 → section 112, Q40). Follows the filters, not the grid
+      search box.
 
 ## Requirements — Rectify Branch Selection (`RectifyBranch_Testscases.java`, re-run 2026-12-07)
 
