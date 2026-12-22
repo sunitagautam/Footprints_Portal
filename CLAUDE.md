@@ -5593,7 +5593,7 @@ pick a Child Pause From date up to **30 days** in the future in the calendar. Th
   next run. Spare Active children from the user (2026-11-23): 74508 (used read-only), 74540, 74550, 74563.
 - UI: "Maximum Pause can be apply for 30 days" (grammar). Query: the From picker allows 21 days back (min today − 21).
 
-## Requirements — Support → Financial Reports (test cases written 2026-12-03, NOT yet automated)
+## Requirements — Support → Financial Reports (COMPLETE: test cases + automation, 2026-12-22)
 
 Source: `~/Downloads/TC_Financial_Reports.xlsx` (Jun–Jul 2025: Invoices 16, Discount Usage Report 14 with no IDs, Revenue Report 21).
 User (2026-12-03): explore every page live, then rewrite into the template, one sheet per page. Output:
@@ -5722,6 +5722,40 @@ adds Download All, Revert, raw sort values, status counts), `testScripts/Support
       Shown only when some admission has a PRT Owner (hidden for 0 admissions and for Due). Counts = grid PRT Owner
       counts; admissions with no owner are not shown (Nov Paid 171 → section 112, Q40). Follows the filters, not the grid
       search box.
+
+### Financial Reports — completion status (2026-12-22)
+
+The user confirmed on 2026-12-22 that the Financial Reports module is complete: test cases and automation for all 8 menu
+pages. Revenue Report (Children → Master Data) is left out by the user's decision.
+
+| Page | Test class | Tests | Latest result | Open |
+|---|---|---|---|---|
+| Account Statement | `AccountStatement_Testcases` | 41 runs | 17-Dec: 38 pass, 2 fail, 1 skip | Bug 4 PDF icon (Q41), tooltip bug |
+| Admissions Report | `AdmissionsReportTest` | 33 | 17-Dec: 29 pass, 1 fail, 3 skip | Bug 3 (Q30); Q31, Q33, Q40 |
+| Invoices | `InvoicesTest` | 21 | 03-Dec: 19 pass, 1 fail, 2 skip (22-Dec re-run started) | Q29 |
+| Kits Data | `KitsDataTest` | 14 | 17-Dec: 12 pass, 2 skip | Q20, Q21, Q34 (queries) |
+| Upfront Invoice | `UpfrontInvoiceTest` | 12 | 17-Dec: 10 pass, 2 skip | Feature removed — findings logged only |
+| Plans & Pricing | `PlansPricingTest` | 14 | 17-Dec: 10 pass, 1 fail, 3 skip | Bugs 1–2 (Q39, Q38); Q36 coupon saves |
+| Discount Usage Report | `DiscountUsageTest` | 19 | 17-Dec: 16 pass, 3 skip | Q17; coupon saves need approval |
+| Online Payments Received | `OnlinePaymentReceived_Testcases` | 22 | **Blocked 17-Dec** — every test skips | See below |
+
+- **Online Payments Received is blocked:** `Navigations.clickMenu` opens Support, but the click on "Online Payments
+  Received" is intercepted. The Financial Reports group now has 8 items, which pushes the link under the fixed UAT
+  "API Debug (Test)" panel in the 1470×833 window. The user chose to leave navigation as is (2026-12-17). Fix options when
+  wanted: hide the panel / JS-click fallback in `clickMenu`, or a direct URL in `goToOnlinePaymentReceived()`.
+- **Workbook:** `TC_Financial_Report_Dec2026.xlsx` — 172 TCs, QueryLogs Q1–Q41.
+- **Bugs to log** (`Bug Evidence/JIRA_Support_FinancialReports.txt`, not yet in JIRA):
+
+  | Bug | Query | Priority | Summary |
+  |---|---|---|---|
+  | 1 | Q39 | Medium | Plans & Pricing download has no Next Yearly Billing |
+  | 2 | Q38 | Low | Plans & Pricing download runs doubtful reasons together |
+  | 3 | Q30 | Low | Admissions Report "-- Select --" shows only Paid |
+  | 4 | Q41 | High | Account Statement PDF icon does nothing |
+
+- **Waiting on others:** JIRA IDs for the 4 bugs (fill the Bug ID column); answers to the open queries; approval for
+  the coupon / management-discount saves; a child with a CRM lead matching the parents' contacts (Set Lead Mapping);
+  a user without each screen's right (access tests).
 
 ## Requirements — Rectify Branch Selection (`RectifyBranch_Testscases.java`, re-run 2026-12-07)
 
