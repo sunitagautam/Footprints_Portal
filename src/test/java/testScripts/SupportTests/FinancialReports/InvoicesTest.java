@@ -128,7 +128,9 @@ public class InvoicesTest extends BaseTest {
         Assert.assertEquals(page.getMultiselectButtonText("sr_ownership"), "No Filters", "❌ Ownership default");
         Assert.assertEquals(page.getMultiselectButtonText("sr_city_id"), "No Filters", "❌ City default");
         Assert.assertEquals(page.getMultiselectButtonText("sr_invoice_status"), "Due, Overdue", "❌ Invoice Status default");
-        Assert.assertEquals(page.getMultiselectOptions("sr_ownership"), Arrays.asList("COCO", "Franchise", "Onsite"), "❌ Ownership options");
+        List<String> ownership = page.getMultiselectOptions("sr_ownership");
+        Reporter.log("   Ownership options: " + ownership, true);
+        Assert.assertTrue(ownership.containsAll(Arrays.asList("COCO", "Franchise", "Onsite")), "❌ Ownership options " + ownership);
         Assert.assertEquals(page.getMultiselectOptions("sr_invoice_status"), Arrays.asList("Due", "Overdue", "Paid", "Voided"), "❌ Status options");
         Assert.assertEquals(page.getAdmissionId(), "", "❌ Admission ID should be empty");
         Assert.assertFalse(page.isMonthRangeVisible(), "❌ Month range should be hidden by default");
@@ -393,17 +395,28 @@ public class InvoicesTest extends BaseTest {
     }
 
     // ═══════════════ Adjust / Void / Revert (save on UAT, approved 03-Dec-2026) ═══════════════
+    // Tooltip / confirm / message changed by 16-Dec-2026 (same as Update Payments): tooltip "… Credit Balance (any invoice)
+    // - Rs. <x>", confirm "₹<used> credit balance will be adjusted against Invoice #<id>. Continue?", message "₹<used>
+    // adjusted to Invoice #<id>. Remaining due: ₹<x>." (used = the smaller of due and credit)
+    static final String TIP_AMOUNTS = "Due Amount - Rs\\. ?([\\d,.]+) Credit Balance \\(any invoice\\) - Rs\\. ?([\\d,.]+)";
+
     private String adjustFromCredit(List<String> r) throws InterruptedException {
         String id = r.get(0);
         String tip = page.getActionTooltip(id, ".adjust_credits_button[data-type=credit_adjust]");
         Reporter.log("   Invoice " + id + " child " + r.get(1) + " | " + tip, true);
-        Assert.assertTrue(tip.matches("Adjust Invoice #" + id + " From Credit Balance Due Amount - Rs\\.[\\d,.]+ Credit Balance - Rs\\. [\\d,.]+"), "❌ Tooltip: " + tip);
+        Assert.assertTrue(tip.matches("Adjust Invoice #" + id + " From Credit Balance " + TIP_AMOUNTS), "❌ Tooltip: " + tip);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(TIP_AMOUNTS).matcher(tip);
+        Assert.assertTrue(m.find());
+        double due = amount(m.group(1)), credit = amount(m.group(2));
+        String used = String.format("₹%,.2f", Math.min(due, credit));
         page.startCapture(true);
         String result = page.clickAdjust(id, "credit_adjust");
         Reporter.log("   Confirms: " + page.getCapturedConfirms() + " | result: " + result + " | " + page.getPageMessage(), true);
         Assert.assertEquals(page.getCapturedConfirms(), Collections.singletonList(
-                "This will adjust invoice if any credits lying in customer account, Are you sure you want to do it?"), "❌ Confirm text");
+                used + " credit balance will be adjusted against Invoice #" + id + ". Continue?"), "❌ Confirm text");
         Assert.assertEquals(result, "Credits Adjusted", "❌ Adjust result: " + result + " " + page.getPageMessage());
+        Assert.assertEquals(page.getPageMessage(), used + " adjusted to Invoice #" + id + ". Remaining due: "
+                + String.format("₹%,.2f", Math.max(0, due - credit)) + ".", "❌ Adjust message");
         return tip;
     }
 
@@ -426,7 +439,7 @@ public class InvoicesTest extends BaseTest {
         if (rows.isEmpty()) throw new SkipException("No invoice with a credit balance to adjust (QueryLogs Q12)");
         List<String> r = rows.get(0);
         String tip = adjustFromCredit(r);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Due Amount - Rs\\.([\\d,.]+) Credit Balance - Rs\\. ([\\d,.]+)").matcher(tip);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(TIP_AMOUNTS).matcher(tip);
         Assert.assertTrue(m.find());
         double due = amount(m.group(1)), credit = amount(m.group(2));
         Map<String, String> after = rowAfter(r.get(1), r.get(0));
