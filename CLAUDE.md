@@ -5732,7 +5732,7 @@ pages. Revenue Report (Children → Master Data) is left out by the user's decis
 |---|---|---|---|---|
 | Account Statement | `AccountStatement_Testcases` | 41 runs | 17-Dec: 38 pass, 2 fail, 1 skip | Bug 4 PDF icon (Q41), tooltip bug |
 | Admissions Report | `AdmissionsReportTest` | 33 | 17-Dec: 29 pass, 1 fail, 3 skip | Bug 3 (Q30); Q31, Q33, Q40 |
-| Invoices | `InvoicesTest` | 21 | 03-Dec: 19 pass, 1 fail, 2 skip (22-Dec re-run started) | Q29 |
+| Invoices | `InvoicesTest` | 21 | 22-Dec: 18 pass, 1 fail, 2 skip | Q29; new FOCO ownership option |
 | Kits Data | `KitsDataTest` | 14 | 17-Dec: 12 pass, 2 skip | Q20, Q21, Q34 (queries) |
 | Upfront Invoice | `UpfrontInvoiceTest` | 12 | 17-Dec: 10 pass, 2 skip | Feature removed — findings logged only |
 | Plans & Pricing | `PlansPricingTest` | 14 | 17-Dec: 10 pass, 1 fail, 3 skip | Bugs 1–2 (Q39, Q38); Q36 coupon saves |
@@ -5743,7 +5743,12 @@ pages. Revenue Report (Children → Master Data) is left out by the user's decis
   Received" is intercepted. The Financial Reports group now has 8 items, which pushes the link under the fixed UAT
   "API Debug (Test)" panel in the 1470×833 window. The user chose to leave navigation as is (2026-12-17). Fix options when
   wanted: hide the panel / JS-click fallback in `clickMenu`, or a direct URL in `goToOnlinePaymentReceived()`.
-- **Workbook:** `TC_Financial_Report_Dec2026.xlsx` — 172 TCs, QueryLogs Q1–Q41.
+- **Invoices retest 22-Dec:** the Adjust tooltip / confirm / message changed as on Update Payments (test updated).
+  ⚠ The first run's TC_020 reverted invoice 870097 (child 50709) and stopped before adjusting it back; it was
+  re-adjusted to ₹8,929 the same day. Saves that run: voided 866298 (child 40975, ₹100), part-adjusted 856101
+  (child 53497, ₹2,259).
+- **Workbook:** `TC_Financial_Report_Dec2026.xlsx` — 172 TCs, QueryLogs Q1–Q41. The Online Payments Received sheet's
+  19 TCs are written but NOT executed (old suite does not map to them and is blocked).
 - **Bugs to log** (`Bug Evidence/JIRA_Support_FinancialReports.txt`, not yet in JIRA):
 
   | Bug | Query | Priority | Summary |
