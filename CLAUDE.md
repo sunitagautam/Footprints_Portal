@@ -5827,3 +5827,69 @@ Kept for reference only: `~/Desktop/QA_Documents/Bug Evidence/JIRA_RectifyBranch
   Credit Balance = the fee. Same on all 4: 76244 ₹7,399, 75577 ₹6,399, 76245 ₹7,399, 74188 ₹12,799.
 - **Q2:** every new child (#76285–#76288) shows "Account statement not retrieved for this child!" with every figure 0, and
   no transferred registration fee. This includes #76287, whose old child 74188 had already joined (04 Dec).
+
+## Requirements — Support → Payout (explored 2026-12-23, automation in progress)
+
+User (2026-12-23): no source document; explore first, then write test cases, then the user reviews, then automation. Do not
+start automation until the user says the review is done. **Switch user: Aijaz Ahmed (EP-14305, user_id 4305)** — has all 8 screens.
+Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 TCs, QueryLogs Q1–Q40, all Open; builder
+`_builder_scripts/payout_cases.py` + `build_payout.py`). Nothing was saved on UAT.
+
+| Code | Screen (menu) | URL | Page heading |
+|---|---|---|---|
+| BH | Franchise Monthly Expenses Budget Heads | `payout_budget_heads` | Payout Budget Heads |
+| FC | Franchise Financial Configurations | `fp_shares_list` | Financial Configurations |
+| ME | Franchise Monthly Expenses | `payout_centers_monthly_expenses` | Payout Monthly Expenses |
+| MC | Franchise Monthly Calculations | `franchise_settlement_calculation` | Franchise Payout Calculation Report |
+| CO | Consolidated Invoice Report | `consolidated_payment_report` | Payment Report |
+| LI | Line Items Report | `line_items_report` | Line Items Report |
+| LG | Line Items Report (GST) | `gst_line_items_report` | Line Items Report (GST) |
+| PA | Payout Adjustment Transfer | `transfer_payout` | Transfer Payout Report |
+
+### Confirmed live (2026-12-23)
+
+- **Budget Heads:** popup `pop_payout_budget_heads?pop=yes[&budget_head_id=]`, form `#payout_budget_head_frm`
+  (`#budget_head_title`, `company_name`, `#gst_percentage`, `budget_head_status`, `#remark_note`, `#submit_budget_form`). Submit
+  has no confirm. Heads 1,2,3,4,5,8,9,10. The export has only 2 columns.
+- **Financial Configurations:** 333 centers; popup `update_fp_share?pop=yes&franchise_id=`, `#footprints_share`,
+  `#footprints_share_2`, `#gst_number`, `#quickbooks_code`, `#gst_address`, `#btn_submit`; no confirm. Share messages are swapped.
+- **Monthly Expenses:** `#center_selection` + `month_filter` (yyyy-MM, up to Mar 2027) + Go; `expense_type[]` [Discount, Expense],
+  `budget_head_expenses[]`; `#btnDraft` / `#btnPublish`, published month → only `#btnUpdate`. Confirm "Are you sure want to update
+  data ?". Published example: center 207, Oct 2026. A negative amount passes the page check.
+- **Monthly Calculations:** month select auto-submits (default = current month, empty). `a.mark_completed` only on Payout Completed =
+  No rows (Aug / Sep 2023); popups are SweetAlert, not native. `.regenrate_it` is on no row. Nov 2026 sheet links (/uploads/temp/)
+  return a portal page; older ones are on S3 and open.
+- **Consolidated:** default current month; 20 per page; Nov 2026 = 244 centers.
+- **Line Items:** grid max 500; "Download report for all records" = 85,677 rows for Nov 2026 and ignores Booking Head. The V2
+  download URLs return 401 without a login.
+- **GST:** needs a center; then "Download Selected Center Report" / "Download All Center Reports" (heavy, not run) appear.
+- **Transfer:** month + Admission Type auto-submit; data only in Oct / Nov 2026 (of Jul 2024 – Dec 2026); both Payout columns are 0.00
+  on all 40 rows and are missing from the export.
+
+### Answers from the user (2026-12-23)
+
+- **Q1:** saving is approved on UAT for **Demo Center (id 100), Mar 2027**, any budget head: budget heads, share changes,
+  monthly expenses (Save Draft / Publish). Before the first save, Demo Center had shares 12.00% / 12.00% and GST
+  `08ABCDE1234F1Z5`; restore them after a share test. "Make this Payout Done" is not covered by this approval.
+- **Q2:** use Aijaz Ahmed for testing. Rights: `Manage_Budget_Heads`, `Manage_Franchise_Payout`, `Payout_Transfer` (Aijaz
+  has all three via ROLE; Rakshita Singh, Divya, Nidhi, Shivali, Ashmita have none). A check of the screens as a user
+  without them is still pending.
+- **Q19 / Q36 (payout and transfer formulas) and Q22 (payout generation job):** ON HOLD, the user will confirm (Q22 with the
+  developer). Do not guess expected amounts; do not run a payout job.
+
+### Automation status (2026-12-24)
+
+- **Always switch user for this module (user, 2026-12-23):** Payout tests run only as Aijaz Ahmed, never as Rakesh.
+  `PayoutBaseTest` checks the right, switches, then checks the header name; a refused switch skips the tests.
+- On 23-Dec evening every switch returned "Unauthorised Access" while the server date was 26 Feb 2027. It worked again after
+  the server date was corrected.
+- **Budget Heads: 12 tests, 10 pass, 2 fail (bugs).** Files `PayoutBudgetHeadsPage`, `PayoutBudgetHeadsTest`,
+  `PayoutBudgetHeadstestng.xml`. Single test: `mvn -o test -Dtest='PayoutBudgetHeadsTest#<method>' -Dsurefire.suiteXmlFiles=`.
+  - Bug 1 (Medium, Q5): GST % abc → 0.00, -5 → -5.00, 150 → 99.99, always with the success message.
+  - Bug 2 (Low, Q4): the download has no GST, Remark, Status.
+  - An Inactive head is still listed in Monthly Expenses for an unsaved month (Demo Center, Mar 2027) — Q7, rule open.
+  - Not automated: BH_SC002_TC_005 duplicate (no delete on the screen) and BH_SC004_TC_001 (user without the right).
+- Own test record: head "QA Auto Budget Head" (Footprints Childcare, 18.00, Active), added once and reused.
+- Bugs: `Bug Evidence/JIRA_Support_Payout.txt` (not in JIRA yet). Workbook: run `build_payout.py`, then
+  `fill_payout_it1.py` (Iteration 1 results and Test Summary).
+- Monthly Calculations now has 2 more columns: Modified By, Modified On.

@@ -28,6 +28,12 @@ public final class IAutoConstant {
     public static final String INVOICES_URL =
             "https://test-franchise.footprintseducation.in/invoices";
 
+    // Support → Payout (automated 2026-12-23)
+    public static final String PAYOUT_BUDGET_HEADS_URL =
+            "https://test-franchise.footprintseducation.in/payout_budget_heads";
+    public static final String PAYOUT_MONTHLY_EXPENSES_URL =
+            "https://test-franchise.footprintseducation.in/payout_centers_monthly_expenses";
+
     // Support → Financial Reports (read-only report pages, automated 2026-12-16)
     public static final String KITS_DATA_URL =
             "https://test-franchise.footprintseducation.in/kit_finance_data";

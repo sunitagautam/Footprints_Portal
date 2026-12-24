@@ -534,6 +534,14 @@ public class Navigations {
         Thread.sleep(1500);
     }
 
+    // Support → Payout → Franchise Monthly Expenses Budget Heads
+    public void goToPayoutBudgetHeads() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PAYOUT_BUDGET_HEADS_URL);
+        System.out.println("✅ Navigated to: Payout Budget Heads");
+        Thread.sleep(1500);
+    }
+
     // ✅ Support → Financial Reports → Upfront Invoice — direct URL
     public void goToUpfrontInvoice() throws InterruptedException {
         closeModalIfOpen();
