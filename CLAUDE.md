@@ -5962,3 +5962,9 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
   - `getAmountsFromOtherScreens()` reads Invoices, Online Payments Received and Credits Issued for the same center and month. P322 matches
     exactly; for P378 the differences are the document's date rule (invoices by period end date) and Customer Payment credits.
   - The payout document says the Center filter has no effect; on UAT it works.
+- **Line Items Report (2026-12-24): 9 tests, 9 pass, no new bug.** Read-only. Files `LineItemsReportPage`, `LineItemsReportTest`,
+  `LineItemsReporttestng.xml`. The full download (Nov 2026: 85,676 rows) is read once and shared by the tests; comments can have line breaks.
+  - Confirmed: invoice lines are listed by the date the invoice was PAID, so Booking Date can be years older.
+  - Child Id 0 = a payment not matched to a child (Q29). The full download ignores the Booking Head (known, Q28).
+- **Other Claude sessions may build in this folder at the same time** (compile errors like "package … does not exist"). Copy the project
+  to a scratch folder and run Maven there.
