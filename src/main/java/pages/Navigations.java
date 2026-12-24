@@ -534,6 +534,14 @@ public class Navigations {
         Thread.sleep(1500);
     }
 
+    // Support → Payout → Payout Adjustment Transfer
+    public void goToPayoutAdjustmentTransfer() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PAYOUT_ADJUSTMENT_TRANSFER_URL);
+        System.out.println("✅ Navigated to: Payout Adjustment Transfer");
+        Thread.sleep(1500);
+    }
+
     // Support → Payout → Line Items Report (GST)
     public void goToPayoutLineItemsReportGst() throws InterruptedException {
         closeModalIfOpen();

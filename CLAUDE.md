@@ -5975,3 +5975,10 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
     for a center without a GST number (Vidyaranyapura, Wanowrie).
   - "Download All Center Reports" is approved by the user (test environment): ZIP, 238 files, less than 1 minute.
   - The Invoices screen returns at most 1000 invoices: compare big centers with a short period, or invoices are silently left out.
+- **Payout Adjustment Transfer (2026-12-24): 9 tests, 6 pass, 3 fail (bugs 20–22).** Read-only. Files `PayoutAdjustmentTransferPage`,
+  `PayoutAdjustmentTransferTest`, `PayoutAdjustmentTransfertestng.xml`.
+  - Bug 20 (Medium): Unclear Dues always 0. Bug 21 (Medium): payout columns missing in the download. Bug 22 (Low): New Child shows the
+    old child's billing date.
+  - Open: unused refund differs from the refund that was moved (Q53), corporate Prorated Fee Diff (Q54), payout 0.00 for center shifts (Q35).
+- **All 8 Payout screens are automated (2026-12-24).** Left: the access test of each screen, user answers to the open queries, JIRA IDs of
+  the 22 bugs.
