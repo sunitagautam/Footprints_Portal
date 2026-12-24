@@ -31,8 +31,7 @@ public class PayoutMonthlyExpensesTest extends PayoutBaseTest {
     PayoutMonthlyExpensesPage page;
 
     @Override protected String screenKey() { return "Payout Monthly Expenses"; }
-    // Which of the three Payout rights opens this screen is not confirmed (QueryLogs Q2)
-    @Override protected String right() { return "Manage_Franchise_Payout"; }
+    @Override protected String right() { return "Publish_Monthly_Expense"; }
 
     @Override protected void open() throws Exception {
         navigations.goToPayoutMonthlyExpenses();

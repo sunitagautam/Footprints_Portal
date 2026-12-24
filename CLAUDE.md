@@ -5929,3 +5929,31 @@ Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 
     Update runs every time and toggles Streaming 100 / 150.
   - `.form-update-message` holds the whole form on this screen: never clear it. Messages are `.flash-msg`.
   - Not automated: ME_SC003_TC_004 (payout job, Q22), ME_SC004_TC_001 (user without the right).
+
+### Payout document (developer, 2026-12-24): `~/Downloads/FRANCHISE_PAYOUT_SCREENS.md`
+
+Rights, formulas, tables, crons and known issues of all 8 screens, written from the V1 code. Read it before working on a Payout
+screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V2 on UAT, so check behaviour live.
+
+| Screen | Menu right | Page right |
+|---|---|---|
+| Budget Heads, Financial Configurations | Manage_Franchise_Payout | same |
+| Monthly Expenses | Publish_Monthly_Expense | same |
+| Monthly Calculations | Franchise_Franchise | same (+ Backend_Update: regenerate, Modified By / On) |
+| Consolidated Invoice, Line Items (GST) | Franchise_Franchise | Billing_Module |
+| Line Items | Franchise_Franchise | Manage_Franchise_Payout |
+| Payout Adjustment Transfer | Payout_Transfer | same |
+
+- Checked 2026-12-24 on User Rights: Aijaz has all of them except Backend_Update. Rakshita, Divya, Shivali, Ashmita have only
+  Billing_Module; Nidhi has Billing_Module + Publish_Monthly_Expense. No user without Billing_Module is known.
+- **Month:** Monthly Calculations lists a sheet under the month it was generated (Nov 2026 = payout of Oct 2026).
+- **Sheet formulas:** S = N − K − KG − T − G; Footprints share = S × total share %; franchisee = S − share + 12.75% of K + T + G − expenses.
+  Checked on 4 sheets (P378, P322; Sep and Oct 2026).
+- **Bugs 10–13 (from these sheets):** transport always 0 (High), kit GST deducted twice (High, Finance to confirm), Book Sets missing in
+  the final Inc. GST, Total Invoicing without the service invoices. From the code only: expense GST twice, net Discount deducted (Q47).
+- **Payout crons** (1st, 00:10 updateOpeningBalance, 00:30 generateCenterAccountSettlement) are NOT approved to run.
+  `generateAccountSettlement?show_data=1` should only return data; ask before using it.
+- **Monthly Calculations (2026-12-24): 14 tests, 10 pass, 4 fail (bugs 10–14).** Read-only. Files `PayoutMonthlyCalculationsPage`,
+  `PayoutMonthlyCalculationsTest`, `PayoutMonthlyCalculationstestng.xml`. Bug 14 (Medium, Q21): the 260 Nov 2026 sheets (regenerated
+  07-Dec, /uploads/temp/) do not open. Bug 11 (kit GST) is not asserted, waiting for Finance.
+- If the switch gives "Unauthorised Access", check the server clock first: it is refused when the server date is wrong.

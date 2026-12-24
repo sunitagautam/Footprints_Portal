@@ -33,6 +33,8 @@ public final class IAutoConstant {
             "https://test-franchise.footprintseducation.in/payout_budget_heads";
     public static final String PAYOUT_FINANCIAL_CONFIGURATIONS_URL =
             "https://test-franchise.footprintseducation.in/fp_shares_list";
+    public static final String PAYOUT_MONTHLY_CALCULATIONS_URL =
+            "https://test-franchise.footprintseducation.in/franchise_settlement_calculation";
     public static final String PAYOUT_MONTHLY_EXPENSES_URL =
             "https://test-franchise.footprintseducation.in/payout_centers_monthly_expenses";
 
