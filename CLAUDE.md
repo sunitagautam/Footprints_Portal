@@ -5980,5 +5980,10 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
   - Bug 20 (Medium): Unclear Dues always 0. Bug 21 (Medium): payout columns missing in the download. Bug 22 (Low): New Child shows the
     old child's billing date.
   - Open: unused refund differs from the refund that was moved (Q53), corporate Prorated Fee Diff (Q54), payout 0.00 for center shifts (Q35).
-- **All 8 Payout screens are automated (2026-12-24).** Left: the access test of each screen, user answers to the open queries, JIRA IDs of
-  the 22 bugs.
+- **Access tests (2026-12-24): `PayoutAccessTest`, `PayoutAccesstestng.xml`, 9 tests, 9 pass, no bug.** Read-only, as Rakshita Singh (user_id 4768,
+  only Billing_Module; row "Payout No Access" in input_UserRights.xlsx). This is the only Payout test that does not run as Aijaz.
+  - Budget Heads, Financial Configurations, Monthly Expenses, Monthly Calculations, Line Items, Adjustment Transfer: not in the menu, and the
+    URL (also the Add Head / Update Share popups) shows "Sorry! You are not authorise to access this screen."
+  - Consolidated and GST reports: not in the menu, but the URL opens with only Billing_Module (as in the document; Q55 asks if it is intended).
+  - Control: Aijaz sees all 8 menu items. Still needed: a user without Billing_Module for these two reports.
+- **All 8 Payout screens are automated (2026-12-24).** Left: user answers to the open queries, JIRA IDs of the 22 bugs.
