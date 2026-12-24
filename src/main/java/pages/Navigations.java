@@ -534,6 +534,14 @@ public class Navigations {
         Thread.sleep(1500);
     }
 
+    // Support → Payout → Line Items Report (GST)
+    public void goToPayoutLineItemsReportGst() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PAYOUT_LINE_ITEMS_REPORT_GST_URL);
+        System.out.println("✅ Navigated to: Payout Line Items Report (GST)");
+        Thread.sleep(1500);
+    }
+
     // Support → Payout → Line Items Report
     public void goToPayoutLineItemsReport() throws InterruptedException {
         closeModalIfOpen();

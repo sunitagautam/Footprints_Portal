@@ -5968,3 +5968,10 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
   - Child Id 0 = a payment not matched to a child (Q29). The full download ignores the Booking Head (known, Q28).
 - **Other Claude sessions may build in this folder at the same time** (compile errors like "package … does not exist"). Copy the project
   to a scratch folder and run Maven there.
+- **Line Items Report (GST) (2026-12-24): 12 tests, 8 pass, 4 fail (bugs 16–19).** Read-only. Files `LineItemsReportGstPage`,
+  `LineItemsReportGstTest`, `LineItemsReportGsttestng.xml`. Header names repeat, so rows are read by column position.
+  - Bug 16 (High, Q49): preschool discount not deducted when the invoice also has daycare fees. Bug 17 (High, Q50): an invoice with a
+    promotional credit shows only the promotional amount. Bug 18 (High, Q51): most credit notes have no amount. Bug 19 (Low): no message
+    for a center without a GST number (Vidyaranyapura, Wanowrie).
+  - "Download All Center Reports" is approved by the user (test environment): ZIP, 238 files, less than 1 minute.
+  - The Invoices screen returns at most 1000 invoices: compare big centers with a short period, or invoices are silently left out.
