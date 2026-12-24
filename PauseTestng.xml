@@ -36,6 +36,7 @@
                     <include name="sc015_tc004_futureLeaveListed"/>
                     <include name="sc015_tc005_pauseOnCalendarMaxDateAccepted"/>
                     <include name="sc015_tc006_overrideAgentCalendarAllows30DaysFuture"/>
+                    <include name="sc016_tc001_rejectedExtendAfterEarlyResumeKeepsRequest"/>
                 </methods>
             </class>
         </classes>

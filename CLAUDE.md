@@ -5593,6 +5593,22 @@ pick a Child Pause From date up to **30 days** in the future in the calendar. Th
   next run. Spare Active children from the user (2026-11-23): 74508 (used read-only), 74540, 74550, 74563.
 - UI: "Maximum Pause can be apply for 30 days" (grammar). Query: the From picker allows 21 days back (min today − 21).
 
+### Run + Extend Pause fix (2026-12-24)
+
+- **Suite: 25/27 passed** as Jaydeep Kar. Dates moved to Jan–Apr 2027 (From calendar = today − 21 → today + 30); fresh
+  Active children come from `all_children_list` (user's rule). 13 children now have Pending requests: 72919, 73005, 73032,
+  73625, 73749, 73755, 73787, 73792, 73840, 73856, 73871, 73929, 73936.
+- **`sc009_tc004` / `sc014_tc003` fail:** with Exception Case ticked and a 1-day range, Submit is disabled with no reason
+  shown (Low; not in JIRA; minimum exception length to be confirmed). The To date also snaps up to the From date.
+- "Maximum Pause can be apply for N days" is a permanent hint (`.alert-message`), not an error. The negative tests cancel the
+  confirm, so they do not prove server-side blocking. The 60-day rule is still unproven.
+- **Fix verified (Support portal):** a rejected Extend Pause after an Early Resume no longer changes the request. Checked on
+  63215 (req 172113) and 66997 (req 170311), both Nov 1–30 pauses converted to Leaves. Test
+  `sc016_tc001_rejectedExtendAfterEarlyResumeKeepsRequest` (2/2 pass, data reusable, override `-DextendRejectData=`).
+  Not checked: extending from the parent app, pause days in the DB, Exception Extend.
+- **Pause approval job unknown:** `getAllPendingRequests` answers "There are no pending requests!" for pending pauses.
+- Evidence: `~/Desktop/QA_Documents/Bug Evidence/ChildPause_ExtendRejected_AfterEarlyResume/`.
+
 ## Requirements — Support → Financial Reports (COMPLETE: test cases + automation, 2026-12-22)
 
 Source: `~/Downloads/TC_Financial_Reports.xlsx` (Jun–Jul 2025: Invoices 16, Discount Usage Report 14 with no IDs, Revenue Report 21).

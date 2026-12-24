@@ -1758,4 +1758,46 @@ public class RecentCustomerRequestsPage {
                 date);
         Thread.sleep(300);
     }
+
+    // ── EXTEND PAUSE after an Early Resume (bug fix verified 2026-12-24) ──
+
+    /** Full text (hidden columns included) of one request's row for a child; "" if the request is not listed. */
+    public String getRequestRowText(String childId, String requestId) throws InterruptedException {
+        navigateByChildId(childId);
+        Object row = ((JavascriptExecutor) driver).executeScript(
+                "var p=document.querySelector('#api-debug-panel'); if(p) p.style.display='none';" +
+                        "var t=[...document.querySelectorAll('table.dataTable tbody tr')]" +
+                        ".find(r=>r.classList.contains('tab-row-'+arguments[0]));" +
+                        "return t ? t.textContent.replace(/\\s+/g,' ').trim() : '';", requestId);
+        return String.valueOf(row);
+    }
+
+    /**
+     * Opens EXTEND PAUSE for the request, picks the new end date on the real pickadate calendar, submits, accepts the
+     * confirm and returns the message shown in the popup ("" if none).
+     */
+    public String extendPauseAndGetMessage(String childId, String requestId, String newEndDate) throws InterruptedException {
+        getRequestRowText(childId, requestId);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].click();", wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.cssSelector("tr.tab-row-" + requestId + " a[href*='extend_pause=yes']"))));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("extend_date")));
+        wait.until(d -> Boolean.TRUE.equals(js.executeScript("return !!jQuery('#extend_date').pickadate('picker');")));
+        js.executeScript("jQuery('#extend_date').pickadate('picker').set('select', arguments[0], {format:'yyyy-mm-dd'});" +
+                "jQuery('#extend_date').trigger('change');", newEndDate);
+        String picked = String.valueOf(js.executeScript("return jQuery('#extend_date_hidden').val();"));
+        if (!newEndDate.equals(picked))
+            throw new IllegalStateException("Calendar did not accept " + newEndDate + " (it holds " + picked + ")");
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("submit_extend_pause"))).click();
+        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> {
+                Object m = js.executeScript("return [...document.querySelectorAll('.flash-msg .alert')]" +
+                        ".filter(e=>e.offsetHeight>0).map(e=>e.innerText.trim()).filter(x=>x)[0] || '';");
+                return String.valueOf(m).isEmpty() ? null : String.valueOf(m);
+            });
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return "";
+        }
+    }
 }
