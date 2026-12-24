@@ -534,6 +534,14 @@ public class Navigations {
         Thread.sleep(1500);
     }
 
+    // Support → Payout → Consolidated Invoice Report
+    public void goToPayoutConsolidatedReport() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PAYOUT_CONSOLIDATED_REPORT_URL);
+        System.out.println("✅ Navigated to: Payout Consolidated Invoice Report");
+        Thread.sleep(1500);
+    }
+
     // Support → Payout → Franchise Monthly Calculations
     public void goToPayoutMonthlyCalculations() throws InterruptedException {
         closeModalIfOpen();

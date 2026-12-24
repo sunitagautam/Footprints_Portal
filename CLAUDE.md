@@ -5957,3 +5957,8 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
   `PayoutMonthlyCalculationsTest`, `PayoutMonthlyCalculationstestng.xml`. Bug 14 (Medium, Q21): the 260 Nov 2026 sheets (regenerated
   07-Dec, /uploads/temp/) do not open. Bug 11 (kit GST) is not asserted, waiting for Finance.
 - If the switch gives "Unauthorised Access", check the server clock first: it is refused when the server date is wrong.
+- **Consolidated Invoice Report (2026-12-24): 7 tests, 6 pass, 1 fail (Bug 15 Low, Q26: more than 2 decimals).** Read-only. Files
+  `ConsolidatedInvoiceReportPage`, `ConsolidatedInvoiceReportTest`, `ConsolidatedInvoiceReporttestng.xml`.
+  - `getAmountsFromOtherScreens()` reads Invoices, Online Payments Received and Credits Issued for the same center and month. P322 matches
+    exactly; for P378 the differences are the document's date rule (invoices by period end date) and Customer Payment credits.
+  - The payout document says the Center filter has no effect; on UAT it works.
