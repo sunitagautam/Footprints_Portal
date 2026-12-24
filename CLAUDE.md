@@ -5949,11 +5949,11 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
 - **Month:** Monthly Calculations lists a sheet under the month it was generated (Nov 2026 = payout of Oct 2026).
 - **Sheet formulas:** S = N − K − KG − T − G; Footprints share = S × total share %; franchisee = S − share + 12.75% of K + T + G − expenses.
   Checked on 4 sheets (P378, P322; Sep and Oct 2026).
-- **Bugs 10–13 (from these sheets):** transport always 0 (High), kit GST deducted twice (High, Finance to confirm), Book Sets missing in
+- **Bugs 10–13 (from these sheets):** transport always 0 (**closed, not a bug — user, 2026-12-24; do not report again**), kit GST deducted twice (High, Finance to confirm), Book Sets missing in
   the final Inc. GST, Total Invoicing without the service invoices. From the code only: expense GST twice, net Discount deducted (Q47).
 - **Payout crons** (1st, 00:10 updateOpeningBalance, 00:30 generateCenterAccountSettlement) are NOT approved to run.
   `generateAccountSettlement?show_data=1` should only return data; ask before using it.
-- **Monthly Calculations (2026-12-24): 14 tests, 10 pass, 4 fail (bugs 10–14).** Read-only. Files `PayoutMonthlyCalculationsPage`,
+- **Monthly Calculations (2026-12-24): 14 tests, 11 pass, 3 fail (bugs 12–14).** Read-only. Files `PayoutMonthlyCalculationsPage`,
   `PayoutMonthlyCalculationsTest`, `PayoutMonthlyCalculationstestng.xml`. Bug 14 (Medium, Q21): the 260 Nov 2026 sheets (regenerated
   07-Dec, /uploads/temp/) do not open. Bug 11 (kit GST) is not asserted, waiting for Finance.
 - If the switch gives "Unauthorised Access", check the server clock first: it is refused when the server date is wrong.
@@ -5986,4 +5986,5 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
     URL (also the Add Head / Update Share popups) shows "Sorry! You are not authorise to access this screen."
   - Consolidated and GST reports: not in the menu, but the URL opens with only Billing_Module (as in the document; Q55 asks if it is intended).
   - Control: Aijaz sees all 8 menu items. Still needed: a user without Billing_Module for these two reports.
-- **All 8 Payout screens are automated (2026-12-24).** Left: user answers to the open queries, JIRA IDs of the 22 bugs.
+- **All 8 Payout screens are automated (2026-12-24).** Left: user answers to the open queries, JIRA IDs of the 21 open bugs
+  (bug 10 is closed; numbers are kept).

@@ -216,7 +216,8 @@ public class PayoutMonthlyCalculationsTest extends PayoutBaseTest {
             check(bad, qb + " Net Receipts", net, val(s, "Total Receipts") - sum(kids, "Refunds"));
             check(bad, qb + " Kit charges", kit, sum(kids, "WelcomeKit"));
             check(bad, qb + " Kit GST", -val(s, "Less: Kit GST"), sum(kids, "Kit CGST", "Kit SGST", "Kit IGST"));
-            check(bad, qb + " Transport fee (QueryLogs Q44)", -val(s, "Less: Transport fee"), sum(kids, "Transport"));
+            // A 0 transport line is not a bug (user, 2026-12-24, Q44): only logged
+            log("   " + qb + " | children transport " + sum(kids, "Transport") + " | Less: Transport fee " + val(s, "Less: Transport fee"));
             check(bad, qb + " GST", gst, sum(kids, "CSGT", "SGST", "IGST"));
             // Kit GST is deducted although it is already in the kit charges: reported, QueryLogs Q45
             check(bad, qb + " Net Revenue for sharing", revenue, net - kit + val(s, "Less: Kit GST") + val(s, "Less: Transport fee") - gst);
