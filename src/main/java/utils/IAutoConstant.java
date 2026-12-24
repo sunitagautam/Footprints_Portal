@@ -31,6 +31,8 @@ public final class IAutoConstant {
     // Support → Payout (automated 2026-12-23)
     public static final String PAYOUT_BUDGET_HEADS_URL =
             "https://test-franchise.footprintseducation.in/payout_budget_heads";
+    public static final String PAYOUT_FINANCIAL_CONFIGURATIONS_URL =
+            "https://test-franchise.footprintseducation.in/fp_shares_list";
     public static final String PAYOUT_MONTHLY_EXPENSES_URL =
             "https://test-franchise.footprintseducation.in/payout_centers_monthly_expenses";
 

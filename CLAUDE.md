@@ -5893,3 +5893,15 @@ Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 
 - Bugs: `Bug Evidence/JIRA_Support_Payout.txt` (not in JIRA yet). Workbook: run `build_payout.py`, then
   `fill_payout_it1.py` (Iteration 1 results and Test Summary).
 - Monthly Calculations now has 2 more columns: Modified By, Modified On.
+- **Financial Configurations (2026-12-24): 13 tests, 7 pass, 6 fail (all bugs).** Files
+  `FinancialConfigurationsPage`, `FinancialConfigurationsTest`, `FinancialConfigurationstestng.xml`.
+  - Bug 3 (Medium, Q41): a saved GST Address with a long dash is refused, so the center cannot be updated (Demo Center,
+    Midhilapuri Madhurawada). Bug 4 (Low, Q8): messages swapped / under the wrong fields. Bug 5 (Low, Q42): the two share
+    columns sort as text.
+  - Bug 6 (High, Q9): shares -5, 101 (saved as 99.99) and 60 + 60 are saved; total 111.99% / 120%. Bug 7 (Medium, Q13):
+    another center's Quickbooks Code (P219) and GST Number are saved without the duplicate message. Bug 8 (Low, Q11): GST
+    Number "12345" is saved.
+  - Saves: only Demo Center; each test restores and checks 12.00 / 12.00, GST `08ABCDE1234F1Z5`, QB `DEMO1`. Its GST Address was
+    changed for good from "–" to "-" (user OK, 2026-12-24). The saving tests share one record: never run them in parallel.
+  - `submitWithoutSaving()` blocks the save request, so validation checks can never save.
+  - Not automated: FC_SC003_TC_001 (user without the right).

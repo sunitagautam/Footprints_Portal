@@ -534,6 +534,14 @@ public class Navigations {
         Thread.sleep(1500);
     }
 
+    // Support → Payout → Franchise Financial Configurations
+    public void goToPayoutFinancialConfigurations() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.PAYOUT_FINANCIAL_CONFIGURATIONS_URL);
+        System.out.println("✅ Navigated to: Payout Financial Configurations");
+        Thread.sleep(1500);
+    }
+
     // Support → Payout → Franchise Monthly Expenses Budget Heads
     public void goToPayoutBudgetHeads() throws InterruptedException {
         closeModalIfOpen();
