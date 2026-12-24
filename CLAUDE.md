@@ -5905,3 +5905,11 @@ Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 
     changed for good from "–" to "-" (user OK, 2026-12-24). The saving tests share one record: never run them in parallel.
   - `submitWithoutSaving()` blocks the save request, so validation checks can never save.
   - Not automated: FC_SC003_TC_001 (user without the right).
+- **Monthly Expenses (2026-12-24): 12 tests, 11 pass, 1 fail (bug).** Files `PayoutMonthlyExpensesPage`,
+  `PayoutMonthlyExpensesTest`, `PayoutMonthlyExpensestestng.xml`.
+  - Bug 9 (Medium, Q15): -100 is saved. 0, 100.50 and 776657000 are saved too (Q16).
+  - **Demo Center, Mar 2027 is now PUBLISHED** (Streaming Expense 150, Medical Test Charges Discount 50). It cannot go back to
+    Draft, so the 3 draft / publish tests skip; a re-run needs a new month approved by the user (`-DmeMonth=yyyy-MM`).
+    Update runs every time and toggles Streaming 100 / 150.
+  - `.form-update-message` holds the whole form on this screen: never clear it. Messages are `.flash-msg`.
+  - Not automated: ME_SC003_TC_004 (payout job, Q22), ME_SC004_TC_001 (user without the right).
