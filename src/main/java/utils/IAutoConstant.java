@@ -28,6 +28,14 @@ public final class IAutoConstant {
     public static final String INVOICES_URL =
             "https://test-franchise.footprintseducation.in/invoices";
 
+    // Support → Parent Support Quality (automated 2026-12-28)
+    public static final String CALL_AUDITS_URL =
+            "https://test-franchise.footprintseducation.in/parent_support_audit_listing";
+    public static final String CALL_AUDIT_FEEDBACK_SUMMARY_URL =
+            "https://test-franchise.footprintseducation.in/parent_support_audit_feedback_summary?type=parent_support";
+    public static final String CALLS_QUALITY_DASHBOARD_URL =
+            "https://test-franchise.footprintseducation.in/support_calls_quality_dashboard";
+
     // Support → Payout (automated 2026-12-23)
     public static final String PAYOUT_BUDGET_HEADS_URL =
             "https://test-franchise.footprintseducation.in/payout_budget_heads";
