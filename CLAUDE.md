@@ -5907,7 +5907,8 @@ Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 
   - Not automated: BH_SC002_TC_005 duplicate (no delete on the screen) and BH_SC004_TC_001 (user without the right).
 - Own test record: head "QA Auto Budget Head" (Footprints Childcare, 18.00, Active), added once and reused.
 - Bugs: `Bug Evidence/JIRA_Support_Payout.txt`. The user reported about 14 of the 21 open bugs in JIRA (told 2026-12-28, link given: SDA-14405);
-  which bugs, and their own IDs, are not known yet. Workbook: run `build_payout.py`, then
+  which bugs, and their own IDs, are not known yet. Added 2026-12-28 at the user's request, not in JIRA yet: Bug 23 (Low, all spelling
+  mistakes, Q39) and Bug 24 (Low, all UI points, Q3 + Q40), so 23 bugs are open. Workbook: run `build_payout.py`, then
   `fill_payout_it1.py` (Iteration 1 results and Test Summary).
 - Monthly Calculations now has 2 more columns: Modified By, Modified On.
 - **Financial Configurations (2026-12-24): 13 tests, 7 pass, 6 fail (all bugs).** Files
@@ -5987,5 +5988,5 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
     URL (also the Add Head / Update Share popups) shows "Sorry! You are not authorise to access this screen."
   - Consolidated and GST reports: not in the menu, but the URL opens with only Billing_Module (as in the document; Q55 asks if it is intended).
   - Control: Aijaz sees all 8 menu items. Still needed: a user without Billing_Module for these two reports.
-- **All 8 Payout screens are automated (2026-12-24).** Left: user answers to the open queries, JIRA IDs of the 21 open bugs
+- **All 8 Payout screens are automated (2026-12-24).** Left: user answers to the open queries, JIRA IDs of the 23 open bugs
   (bug 10 is closed; numbers are kept).
