@@ -69,9 +69,15 @@ public class CallsDashboardPage extends FinancialReportPage {
     public File downloadTable(String id, String prefix) throws InterruptedException {
         WebElement b = driver.findElement(By.cssSelector(".dt-button[aria-controls='" + id + "']"));
         js().executeScript("arguments[0].scrollIntoView({block:'center'});", b);
-        long since = System.currentTimeMillis();
+        File dir = new File(System.getProperty("user.home"), "Downloads");
+        java.util.Set<String> before = new java.util.HashSet<>(java.util.Arrays.asList(dir.list()));
         b.click();
-        return waitForDownload(prefix, since);
+        for (int i = 0; i < 40; i++) { // only a file that was not there before the click
+            Thread.sleep(500);
+            File[] f = dir.listFiles((d, n) -> n.startsWith(prefix) && n.endsWith(".csv") && !before.contains(n));
+            if (f != null && f.length > 0 && f[0].length() > 0) return f[0];
+        }
+        return null;
     }
 
     // ════════════════ Charts ════════════════

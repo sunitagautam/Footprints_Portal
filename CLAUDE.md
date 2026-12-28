@@ -5995,7 +5995,7 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
 
 No source document; cases written from live exploration. **User (2026-12-28): run as Jaydeep Kar** (user_id 6943); perform every function on
 the screens, saves included; automate one screen at a time, Call Audits first. Workbook: `~/Desktop/QA_Documents/Testcases Scripts/
-TC_Parent_Support_Quality.xlsx` (111 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
+TC_Parent_Support_Quality.xlsx` (114 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
 `fill_psq_it1.py`). Bugs: `Bug Evidence/JIRA_Parent_Support_Quality.txt` (not reported yet).
 
 **IDs (user, 2026-12-28): Scenario `CA_SC_001`, Test Case `CA_SC_001_TC_001`** (same as the Financial Reports workbook).
@@ -6005,7 +6005,7 @@ TC_Parent_Support_Quality.xlsx` (111 TCs, QueryLogs Q1–Q22; builder `_builder_
 | CA | Parent Support Call Audits | `parent_support_audit_listing` | 37 |
 | TA | Parent Support Transaction Audits | `support_transaction_audit_listing` | 36 |
 | CD | Support Quality Dashboard - Calls | `support_calls_quality_dashboard` | 21 |
-| TD | Support Quality Dashboard - Transactions | `support_transaction_quality_dashboard` | 17 |
+| TD | Support Quality Dashboard - Transactions | `support_transaction_quality_dashboard` | 20 |
 
 - **Data:** only Nov 2024 – May 2025 (use May 2025: 123 call / 246 transaction audits). The listings open with the logged-in auditor and
   yesterday–today = empty; use All Auditors + Audit From 2024-01-01 (697 calls, 1,501 transactions).
@@ -6021,8 +6021,7 @@ TC_Parent_Support_Quality.xlsx` (111 TCs, QueryLogs Q1–Q22; builder `_builder_
 - **Users:** Jaydeep Kar (right Parent_Support_Quality_Lead) opens all 4 screens but has no Initiate Re-Audit icon; Rakesh (also
   Parent_Support_Quality_Evaluator) has it. Aijaz Ahmed has no right. The Auditor list and the Auditor column know only Kapil Gupta and the
   logged-in user, so the column is blank for Rakesh.
-- **Candidate bugs on the dashboards (not reported):** Chinese no-data text in charts, target
-  80% vs 90% in the Transactions total.
+- **All 4 screens are automated (2026-12-28): 114 TCs, 113 tests, 28 bugs (2 High, 15 Medium, 11 Low; none in JIRA yet).**
 
 ### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 23 pass, 10 fail (bugs), 3 skipped
 
@@ -6069,3 +6068,12 @@ Files: `CallsDashboardPage.java`, `CallsDashboardTest.java`, `SupportQualityDash
 - Popup pages refuse with "Access denied", normal pages with "Sorry! You are not authorise to access this screen."
 - Bugs 22–27: Medium: 22 agent with 0% missing (Nov 2024), 23 auditor sections incomplete (Nov / Dec 2024). Low: 24 no message without a month,
   25 Chinese text and 100% for 0 defects, 26 two files with the name Defect_Pareto_report, 27 parameters sorted as text. Bug 12 also shows here.
+
+### Support Quality Dashboard - Transactions (TD) — automated 2026-12-28: 20 tests (20 TCs), 14 pass, 6 fail (bugs)
+
+Files: `TransactionsDashboardPage.java` (extends `CallsDashboardPage`), `TransactionsDashboardTest.java`,
+`SupportQualityDashboardTransactionstestng.xml`; `Navigations.goToTransactionsQualityDashboard()`. Read-only.
+
+- Same page as the Calls dashboard without Inbound/Outbound Audit; parameters S1–S18 (8 fatal, 10 non-fatal). Empty month for tests: Jan 2026.
+- The month list starts with Nov 2024, although transaction audits exist from Mar 2024.
+- Bug 28 (Medium): target 80% in the Total row, 90% for every agent. Bugs 23–27 of the Calls dashboard are here too.

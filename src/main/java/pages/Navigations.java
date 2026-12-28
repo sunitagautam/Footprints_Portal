@@ -557,6 +557,13 @@ public class Navigations {
         System.out.println("✅ Navigated to: Support Quality Dashboard - Calls");
     }
 
+    // ✅ Support → Parent Support Quality → Support Quality Dashboard - Transactions
+    public void goToTransactionsQualityDashboard() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.TRANSACTIONS_QUALITY_DASHBOARD_URL);
+        System.out.println("✅ Navigated to: Support Quality Dashboard - Transactions");
+    }
+
     // Support → Payout → Payout Adjustment Transfer
     public void goToPayoutAdjustmentTransfer() throws InterruptedException {
         closeModalIfOpen();
