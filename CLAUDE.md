@@ -5906,7 +5906,8 @@ Workbook: `~/Desktop/QA_Documents/Testcases Scripts/TC_Support_Payout.xlsx` (93 
   - An Inactive head is still listed in Monthly Expenses for an unsaved month (Demo Center, Mar 2027) — Q7, rule open.
   - Not automated: BH_SC002_TC_005 duplicate (no delete on the screen) and BH_SC004_TC_001 (user without the right).
 - Own test record: head "QA Auto Budget Head" (Footprints Childcare, 18.00, Active), added once and reused.
-- Bugs: `Bug Evidence/JIRA_Support_Payout.txt` (not in JIRA yet). Workbook: run `build_payout.py`, then
+- Bugs: `Bug Evidence/JIRA_Support_Payout.txt`. The user reported about 14 of the 21 open bugs in JIRA (told 2026-12-28, link given: SDA-14405);
+  which bugs, and their own IDs, are not known yet. Workbook: run `build_payout.py`, then
   `fill_payout_it1.py` (Iteration 1 results and Test Summary).
 - Monthly Calculations now has 2 more columns: Modified By, Modified On.
 - **Financial Configurations (2026-12-24): 13 tests, 7 pass, 6 fail (all bugs).** Files

@@ -12,7 +12,8 @@ import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static pages.Support.Payout.ConsolidatedInvoiceReportPage.*;
+import static pages.Support.Payout.ConsolidatedInvoiceReportPage.CENTER;
+import static pages.Support.Payout.ConsolidatedInvoiceReportPage.MONTH;
 
 // ═══════════════════════════════════════════════════════════════
 // PAYMENT REPORT (Support → Payout → Consolidated Invoice Report)
@@ -28,18 +29,34 @@ public class ConsolidatedInvoiceReportTest extends PayoutBaseTest {
     private static final List<String> COLUMNS = Arrays.asList("Center Name", "Franchise Code", RAISED, ONLINE, CREDITS, DUE);
     ConsolidatedInvoiceReportPage page;
 
-    @Override protected String screenKey() { return "Payout Consolidated Invoice Report"; }
-    @Override protected String right() { return "Billing_Module"; }
+    private static void log(String s) {
+        Reporter.log(s, true);
+    }
 
-    @Override protected void open() throws Exception {
+    private static double n(String s) {
+        return s.isEmpty() ? 0 : Double.parseDouble(s.replace(",", ""));
+    }
+
+    private static double round(double d) {
+        return Math.round(d * 100) / 100.0;
+    }
+
+    @Override
+    protected String screenKey() {
+        return "Payout Consolidated Invoice Report";
+    }
+
+    @Override
+    protected String right() {
+        return "Billing_Module";
+    }
+
+    @Override
+    protected void open() throws Exception {
         navigations.goToPayoutConsolidatedReport();
         page = new ConsolidatedInvoiceReportPage(driver);
         Assert.assertTrue(page.isPageLoaded(), "❌ Payment Report did not load");
     }
-
-    private static void log(String s) { Reporter.log(s, true); }
-    private static double n(String s) { return s.isEmpty() ? 0 : Double.parseDouble(s.replace(",", "")); }
-    private static double round(double d) { return Math.round(d * 100) / 100.0; }
 
     private Map<String, String> row(String qb) {
         return page.getRows(0).stream().filter(r -> r.get("Franchise Code").equals(qb)).findFirst().orElseThrow(() -> new AssertionError("❌ " + qb + " is not listed"));
@@ -89,7 +106,8 @@ public class ConsolidatedInvoiceReportTest extends PayoutBaseTest {
             Assert.assertEquals(o.get("months"), DATA_MONTH, "❌ The other screens returned other months: " + o);
             log("▶ CO_SC002_TC_001 | " + c[1] + " | report " + r + " | other screens " + o);
             double online = Double.parseDouble("" + o.get("online")), due = Double.parseDouble("" + o.get("due")), credits = Double.parseDouble("" + o.get("credits"));
-            if (Math.abs(n(r.get(ONLINE)) - online) > 0.02) bad.add(c[1] + " Online Payment " + r.get(ONLINE) + " vs " + online);
+            if (Math.abs(n(r.get(ONLINE)) - online) > 0.02)
+                bad.add(c[1] + " Online Payment " + r.get(ONLINE) + " vs " + online);
             if (Math.abs(n(r.get(DUE)) - due) > 0.02) bad.add(c[1] + " Total Due " + r.get(DUE) + " vs " + due);
             // Credits Issued does not list "Customer Payment" credits (by design), so the report can only be higher
             double diff = round(n(r.get(CREDITS)) - credits);
@@ -103,8 +121,10 @@ public class ConsolidatedInvoiceReportTest extends PayoutBaseTest {
     public void sc002_tc002_format() {
         page.filter(DATA_MONTH, "");
         List<String> bad = new ArrayList<>();
-        for (Map<String, String> r : page.getRows(0)) for (String c : COLUMNS.subList(2, 6))
-            if (!r.get(c).matches("-?[\\d,]+\\.\\d{2}")) bad.add(r.get("Franchise Code") + " " + c + " " + r.get(c));
+        for (Map<String, String> r : page.getRows(0))
+            for (String c : COLUMNS.subList(2, 6))
+                if (!r.get(c).matches("-?[\\d,]+\\.\\d{2}"))
+                    bad.add(r.get("Franchise Code") + " " + c + " " + r.get(c));
         List<String> longOnes = bad.stream().filter(x -> x.matches(".*\\.\\d{3,}$")).collect(Collectors.toList());
         log("▶ CO_SC002_TC_002 | not 2 decimals " + bad.size() + " | more than 2 decimals " + longOnes.size() + " " + longOnes.stream().limit(6).collect(Collectors.toList()));
         Assert.assertTrue(bad.isEmpty(), "❌ " + bad.size() + " amounts without 2 decimals, " + longOnes.size() + " with more than 2 (QueryLogs Q26): " + longOnes.stream().limit(6).collect(Collectors.toList()));
@@ -119,17 +139,18 @@ public class ConsolidatedInvoiceReportTest extends PayoutBaseTest {
         Assert.assertEquals(page.getEmptyMessage(), "No matching records found", "❌ No-match message");
         page.search("");
         List<String> problems = new ArrayList<>();
-        for (String col : COLUMNS.subList(0, 5)) for (int i = 0; i < 2; i++) {
-            boolean asc = page.sortBy(col).contains("asc"), text = COLUMNS.indexOf(col) < 2;
-            List<String> v = page.getRows(0).stream().map(r -> r.get(col)).collect(Collectors.toList());
-            List<String> bad = new ArrayList<>();
-            for (int k = 1; k < v.size(); k++) {
-                int c = text ? v.get(k - 1).compareToIgnoreCase(v.get(k)) : Double.compare(n(v.get(k - 1)), n(v.get(k)));
-                if ((asc ? c : -c) > 0) bad.add(v.get(k - 1) + " / " + v.get(k));
+        for (String col : COLUMNS.subList(0, 5))
+            for (int i = 0; i < 2; i++) {
+                boolean asc = page.sortBy(col).contains("asc"), text = COLUMNS.indexOf(col) < 2;
+                List<String> v = page.getRows(0).stream().map(r -> r.get(col)).collect(Collectors.toList());
+                List<String> bad = new ArrayList<>();
+                for (int k = 1; k < v.size(); k++) {
+                    int c = text ? v.get(k - 1).compareToIgnoreCase(v.get(k)) : Double.compare(n(v.get(k - 1)), n(v.get(k)));
+                    if ((asc ? c : -c) > 0) bad.add(v.get(k - 1) + " / " + v.get(k));
+                }
+                log("▶ CO_SC003_TC_001 | " + col + (asc ? " asc" : " desc") + " | first " + v.get(0) + " | out of order " + bad.stream().limit(3).collect(Collectors.toList()));
+                if (!bad.isEmpty()) problems.add(col + (asc ? " asc " : " desc ") + bad.get(0));
             }
-            log("▶ CO_SC003_TC_001 | " + col + (asc ? " asc" : " desc") + " | first " + v.get(0) + " | out of order " + bad.stream().limit(3).collect(Collectors.toList()));
-            if (!bad.isEmpty()) problems.add(col + (asc ? " asc " : " desc ") + bad.get(0));
-        }
         page.nextPage();
         Assert.assertEquals(page.getCurrentPage(), 2, "❌ Next page");
         page.previousPage();
