@@ -25,8 +25,8 @@ import static pages.Support.ParentSupportQuality.TransactionAuditsPage.*;
 // Test cases: TC_Parent_Support_Quality.xlsx, sheet TC_TransactionAudits. Runs as Jaydeep Kar; Auditor check as Rakesh; access as Aijaz Ahmed.
 // Saves (approved by the user, 2026-12-28): each full run submits ONE audit for a QA ticket number (99 + ddHHmm + 0) on the inactive agent
 // "QA Compare Dormant Agent" and shares its feedback; other audits it starts are discarded. After saving, the app shows that agent (user 16497)
-// as "Jancy Rani.S", so the feedback email goes to that user. -DtaAudit=<ticket> checks an audit submitted earlier the same day (SC004_TC_011 / 012).
-// SC004_TC_005 needs a ticket that Fetch Ticket Details finds: -DtaTicket=<id>. Other overrides: -DtaFrom, -DtaAuditee.
+// as "Jancy Rani.S", so the feedback email goes to that user. -DtaAudit=<ticket> checks an audit submitted earlier the same day (SC_004_TC_011 / 012).
+// SC_004_TC_005 needs a ticket that Fetch Ticket Details finds: -DtaTicket=<id>. Other overrides: -DtaFrom, -DtaAuditee.
 // ═══════════════════════════════════════════════════════════════
 public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
 
@@ -76,8 +76,8 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         for (Map<String, String> r : rows) { String d = r.get(DONE).substring(0, 10); Assert.assertTrue(d.compareTo(from) >= 0 && d.compareTo(to) <= 0, "❌ " + DONE + " " + d + " is outside " + from + " to " + to); }
     }
 
-    // ════════════════ SC001 View ════════════════
-    @Test(priority = 1, description = "TA_SC001_TC_001 — Verify the default view of the Parent Support Transaction Audits screen.")
+    // ════════════════ SC_001 View ════════════════
+    @Test(priority = 1, description = "TA_SC_001_TC_001 — Verify the default view of the Parent Support Transaction Audits screen.")
     public void sc001_tc001_defaultView() {
         log("Menu " + page.getMenuPaths() + " | heading " + page.getHeading() + " | columns " + page.getHeaders());
         SoftAssert a = new SoftAssert();
@@ -90,7 +90,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 2, description = "TA_SC001_TC_002 — Verify the default filter values.")
+    @Test(priority = 2, description = "TA_SC_001_TC_002 — Verify the default filter values.")
     public void sc001_tc002_defaultFilters() throws Exception {
         LocalDate to = LocalDate.parse(page.getSelectedValue(AUDIT_TO)), from = LocalDate.parse(page.getSelectedValue(AUDIT_FROM));
         log("Default: " + page.getSelectedText(AUDITOR) + ", " + from + " to " + to);
@@ -99,8 +99,8 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         for (String f : new String[]{AUDITEE, STAGE, AUDIT_DURATION}) Assert.assertEquals(page.getSelectedValue(f), "", "❌ " + f + " is selected by default");
     }
 
-    // ════════════════ SC002 Filters ════════════════
-    @Test(priority = 3, description = "TA_SC002_TC_001 — Verify the Audit Date filter functionality.")
+    // ════════════════ SC_002 Filters ════════════════
+    @Test(priority = 3, description = "TA_SC_002_TC_001 — Verify the Audit Date filter functionality.")
     public void sc002_tc001_auditDate() {
         long expected = all().stream().filter(r -> r.get(DONE).startsWith("2025-05")).count();
         List<Map<String, String>> may = load(MAY1, MAY31, null);
@@ -109,7 +109,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(may.size(), expected, "❌ Count differs from the full list");
     }
 
-    @Test(priority = 4, description = "TA_SC002_TC_002 — Verify the Auditee filter functionality.")
+    @Test(priority = 4, description = "TA_SC_002_TC_002 — Verify the Auditee filter functionality.")
     public void sc002_tc002_auditee() {
         long expected = all().stream().filter(r -> r.get("Auditee").equals(AGENT)).count();
         List<Map<String, String>> rows = load(FROM, "", () -> page.selectText(AUDITEE, AGENT));
@@ -118,7 +118,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(rows.size(), expected, "❌ Count differs from the full list");
     }
 
-    @Test(priority = 5, description = "TA_SC002_TC_003 — Verify the Auditor filter functionality.")
+    @Test(priority = 5, description = "TA_SC_002_TC_003 — Verify the Auditor filter functionality.")
     public void sc002_tc003_auditor() {
         Map<String, Long> n = all().stream().collect(Collectors.groupingBy(r -> r.get("Auditor"), TreeMap::new, Collectors.counting()));
         for (String who : new String[]{"Jaydeep Kar", "Kapil Gupta"}) {
@@ -130,7 +130,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         log("⚠ Audits with a blank Auditor (QueryLogs Q6): " + n.getOrDefault("", 0L));
     }
 
-    @Test(priority = 6, description = "TA_SC002_TC_004 — Verify the Ticket Stage filter functionality.")
+    @Test(priority = 6, description = "TA_SC_002_TC_004 — Verify the Ticket Stage filter functionality.")
     public void sc002_tc004_ticketStage() {
         Map<String, Long> grid = all().stream().collect(Collectors.groupingBy(r -> r.get("Ticket Stage"), TreeMap::new, Collectors.counting()));
         List<String> values = page.getOptionValues(STAGE);
@@ -141,7 +141,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertTrue(missing.isEmpty(), "❌ Stages of the grid that cannot be selected: " + missing);
     }
 
-    @Test(priority = 7, description = "TA_SC002_TC_005 — Verify the Audit Duration filter functionality.")
+    @Test(priority = 7, description = "TA_SC_002_TC_005 — Verify the Audit Duration filter functionality.")
     public void sc002_tc005_auditDuration() {
         int total = all().size(), sum = 0;
         int[][] range = {{0, 600}, {600, 1200}, {1200, Integer.MAX_VALUE}};
@@ -155,7 +155,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(sum, total, "❌ The three ranges together are not all audits");
     }
 
-    @Test(priority = 8, description = "TA_SC002_TC_006 — Verify the search functionality with multiple filters.")
+    @Test(priority = 8, description = "TA_SC_002_TC_006 — Verify the search functionality with multiple filters.")
     public void sc002_tc006_together() {
         List<Map<String, String>> rows = load(MAY1, MAY31, () -> { page.selectText(AUDITEE, AGENT); page.selectValue(AUDIT_DURATION, "less_than_10"); });
         log(rows.size() + " rows for " + AGENT + ", May 2025, 0-10 minutes");
@@ -165,7 +165,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getSelectedText(AUDITEE) + page.getSelectedValue(AUDIT_DURATION) + page.getSelectedValue(AUDIT_FROM) + page.getSelectedValue(AUDIT_TO), AGENT + "less_than_10" + MAY1 + MAY31, "❌ Filters not kept");
     }
 
-    @Test(priority = 9, description = "TA_SC002_TC_007 — Verify the Audit Date range validation.")
+    @Test(priority = 9, description = "TA_SC_002_TC_007 — Verify the Audit Date range validation.")
     public void sc002_tc007_dateRange() {
         String today = LocalDate.now().toString();
         for (String d : new String[]{AUDIT_FROM, AUDIT_TO}) Assert.assertTrue(page.getDateLimits(d).split(" \\| ")[1].compareTo(today) <= 0, "❌ Future dates can be selected: " + d);
@@ -179,8 +179,8 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         assertDates(rows, "2025-05-30", "2025-05-30");
     }
 
-    // ════════════════ SC003 Grid ════════════════
-    @Test(priority = 10, description = "TA_SC003_TC_001 — Verify the audit details in the grid.")
+    // ════════════════ SC_003 Grid ════════════════
+    @Test(priority = 10, description = "TA_SC_003_TC_001 — Verify the audit details in the grid.")
     public void sc003_tc001_gridData() {
         List<Map<String, String>> rows = all();
         SoftAssert a = new SoftAssert();
@@ -192,7 +192,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 11, description = "TA_SC003_TC_002 — Verify the totals below the grid.")
+    @Test(priority = 11, description = "TA_SC_003_TC_002 — Verify the totals below the grid.")
     public void sc003_tc002_footer() {
         List<Map<String, String>> rows = all();
         String f = page.getFooter();
@@ -203,7 +203,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(Double.parseDouble(footer(f, "Average Quality Score:").replace("%", "")), avg, 0.006, "❌ Average Quality Score");
     }
 
-    @Test(priority = 12, description = "TA_SC003_TC_003 — Verify the search bar functionality.")
+    @Test(priority = 12, description = "TA_SC_003_TC_003 — Verify the search bar functionality.")
     public void sc003_tc003_search() throws Exception {
         List<Map<String, String>> rows = all();
         page.search(AGENT);
@@ -213,7 +213,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getEmptyMessage(), "No matching records found", "❌ Search without a match");
     }
 
-    @Test(priority = 13, description = "TA_SC003_TC_004 — Verify the sorting functionality.")
+    @Test(priority = 13, description = "TA_SC_003_TC_004 — Verify the sorting functionality.")
     public void sc003_tc004_sorting() throws Exception {
         all();
         SoftAssert a = new SoftAssert();
@@ -233,7 +233,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 14, description = "TA_SC003_TC_005 — Verify the pagination functionality.")
+    @Test(priority = 14, description = "TA_SC_003_TC_005 — Verify the pagination functionality.")
     public void sc003_tc005_pagination() throws Exception {
         String total = String.format(Locale.ENGLISH, "%,d", all().size());
         Assert.assertEquals(page.getRowsOnPage(), 10, "❌ Rows on page 1");
@@ -243,7 +243,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertTrue(page.getInfoText().contains("1 to 10 of " + total), "❌ Page 1: " + page.getInfoText());
     }
 
-    @Test(priority = 15, description = "TA_SC003_TC_006 — Verify the download report functionality and format.")
+    @Test(priority = 15, description = "TA_SC_003_TC_006 — Verify the download report functionality and format.")
     public void sc003_tc006_download() throws Exception {
         List<Map<String, String>> rows = load(MAY1, MAY31, null);
         File f = page.downloadExport("Support_Transaction_Audit_Listing_");
@@ -264,7 +264,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 16, description = "TA_SC003_TC_008 — Verify the screen when no records are available.")
+    @Test(priority = 16, description = "TA_SC_003_TC_008 — Verify the screen when no records are available.")
     public void sc003_tc008_noRecords() throws Exception {
         load("2026-01-01", "2026-01-31", null);
         if (page.getTotalCount() > 0) throw new SkipException("There are audits in January 2026");
@@ -275,7 +275,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertFalse(result.isEmpty() || result.contains("Failed") || result.contains("rror"), "❌ Download without audits: " + result);
     }
 
-    @Test(priority = 17, description = "TA_SC003_TC_009 — Verify the audit count and quality score against the Support Quality Dashboard - Transactions.")
+    @Test(priority = 17, description = "TA_SC_003_TC_009 — Verify the audit count and quality score against the Support Quality Dashboard - Transactions.")
     public void sc003_tc009_dashboard() {
         Map<String, List<Integer>> list = load(MAY1, MAY31, null).stream().collect(Collectors.groupingBy(r -> r.get("Auditee"), TreeMap::new, Collectors.mapping(TransactionAuditsTest::score, Collectors.toList())));
         Map<String, double[]> dash = page.getDashboardScores(MAY1);
@@ -306,8 +306,8 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         return out;
     }
 
-    // ════════════════ SC004 Audit ════════════════
-    @Test(priority = 20, description = "TA_SC004_TC_001 — Verify the Ticket Details popup functionality.")
+    // ════════════════ SC_004 Audit ════════════════
+    @Test(priority = 20, description = "TA_SC_004_TC_001 — Verify the Ticket Details popup functionality.")
     public void sc004_tc001_ticketDetails() throws Exception {
         String ticket = load(MAY1, MAY31, null).get(0).get(TICKET), t = page.openRowPopup(ticket, "pop_ticket_details");
         log("Ticket " + ticket + ": " + t);
@@ -316,7 +316,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         if (t.contains("ERROR")) throw new SkipException("Popup opens, but Freshdesk returns Status ERROR on UAT (QueryLogs Q10)");
     }
 
-    @Test(priority = 21, description = "TA_SC004_TC_002 — Verify the Audit Feedback popup functionality.")
+    @Test(priority = 21, description = "TA_SC_004_TC_002 — Verify the Audit Feedback popup functionality.")
     public void sc004_tc002_feedbackPopup() throws Exception {
         String ticket = "310963";
         all();
@@ -327,7 +327,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         for (String s : saved) Assert.assertTrue(t.contains(s), "❌ Not shown: " + s);
     }
 
-    @Test(priority = 22, description = "TA_SC004_TC_003 — Verify the View Audit Form functionality.")
+    @Test(priority = 22, description = "TA_SC_004_TC_003 — Verify the View Audit Form functionality.")
     public void sc004_tc003_viewForm() {
         List<Map<String, String>> may = load(MAY1, MAY31, null);
         List<String[]> pick = new ArrayList<>();
@@ -343,7 +343,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 23, description = "TA_SC004_TC_004 — Verify the Ticket ID validation of Initialize Transaction Audit.")
+    @Test(priority = 23, description = "TA_SC_004_TC_004 — Verify the Ticket ID validation of Initialize Transaction Audit.")
     public void sc004_tc004_ticketValidation() throws Exception {
         String t = page.openInitialize();
         Assert.assertTrue(t.contains("Initialize Support Transaction Audit") && t.contains("Ticket ID"), "❌ Popup: " + t);
@@ -355,7 +355,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertFalse(page.isInitializeButtonShown(), "❌ Initialize Audit is available for an unknown ticket");
     }
 
-    @Test(priority = 24, description = "TA_SC004_TC_005 — Verify the Initialize Transaction Audit functionality.")
+    @Test(priority = 24, description = "TA_SC_004_TC_005 — Verify the Initialize Transaction Audit functionality.")
     public void sc004_tc005_initialize() throws Exception {
         String ticket = System.getProperty("taTicket", "310963");
         page.openInitialize();
@@ -371,7 +371,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.waitForQuestions(), 18, "❌ Audit parameters after Next (" + m + ")");
     }
 
-    @Test(priority = 25, description = "TA_SC004_TC_006 — Verify the mandatory field validation of the transaction audit form.")
+    @Test(priority = 25, description = "TA_SC_004_TC_006 — Verify the mandatory field validation of the transaction audit form.")
     public void sc004_tc006_mandatory() throws Exception {
         startAudit(QA + "1");
         try {
@@ -384,7 +384,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         } finally { page.discardAudit("QA Auto", true); }
     }
 
-    @Test(priority = 26, description = "TA_SC004_TC_008 — Verify the quality score calculation of the transaction audit form.")
+    @Test(priority = 26, description = "TA_SC_004_TC_008 — Verify the quality score calculation of the transaction audit form.")
     public void sc004_tc008_scoreCalculation() throws Exception {
         startAudit(QA + "2");
         try {
@@ -403,7 +403,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         } finally { page.discardAudit("QA Auto", true); }
     }
 
-    @Test(priority = 27, description = "TA_SC004_TC_009 — Verify the Discard Audit functionality.")
+    @Test(priority = 27, description = "TA_SC_004_TC_009 — Verify the Discard Audit functionality.")
     public void sc004_tc009_discard() throws Exception {
         String ticket = QA + "3";
         startAudit(ticket);
@@ -420,7 +420,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
     }
 
     // Only opens the form; nothing is saved before Next
-    @Test(priority = 28, description = "TA_SC004_TC_010 — Verify that the audit form cannot be opened for an invalid ticket.")
+    @Test(priority = 28, description = "TA_SC_004_TC_010 — Verify that the audit form cannot be opened for an invalid ticket.")
     public void sc004_tc010_invalidTicketUrl() throws Exception {
         page.openInitialize();
         page.openAuditForm(QA + "4", QA_AGENT, "Closed");
@@ -429,7 +429,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertFalse(t.contains("Next"), "❌ The audit form opens for a ticket that does not exist");
     }
 
-    @Test(priority = 30, description = "TA_SC004_TC_007 — Verify the submission of a completed transaction audit.")
+    @Test(priority = 30, description = "TA_SC_004_TC_007 — Verify the submission of a completed transaction audit.")
     public void sc004_tc007_submit() throws Exception {
         startAudit(QA_TICKET);
         page.answer(-1, "Yes");
@@ -448,9 +448,9 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(r.get(0).get("Auditee") + "|" + r.get(0).get("Auditor") + "|" + r.get(0).get("Ticket Stage") + "|" + r.get(0).get("Score"), QA_AGENT + "|" + getUserForScreen(MAIN) + "|Closed|98%", "❌ Listed values");
     }
 
-    private void needSubmitted() { if (!submitted) throw new SkipException("SC004_TC_007 did not submit an audit in this run"); }
+    private void needSubmitted() { if (!submitted) throw new SkipException("SC_004_TC_007 did not submit an audit in this run"); }
 
-    @Test(priority = 31, description = "TA_SC004_TC_011 — Verify the audit remarks with special characters and script text.")
+    @Test(priority = 31, description = "TA_SC_004_TC_011 — Verify the audit remarks with special characters and script text.")
     public void sc004_tc011_specialRemarks() throws Exception {
         needSubmitted();
         load(LocalDate.now().toString(), "", null);
@@ -467,7 +467,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    /** Opens Audit Feedback Summary with this run's audit (Pending, or Shared after SC005_TC_004); returns its auditee */
+    /** Opens Audit Feedback Summary with this run's audit (Pending, or Shared after SC_005_TC_004); returns its auditee */
     private String openSummaryOfQaTicket() {
         for (String status : new String[]{"Pending", "Shared"}) {
             page.openFeedbackSummary();
@@ -478,7 +478,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         return "";
     }
 
-    @Test(priority = 31, description = "TA_SC004_TC_012 — Verify the agent name of an audit across the pages.")
+    @Test(priority = 31, description = "TA_SC_004_TC_012 — Verify the agent name of an audit across the pages.")
     public void sc004_tc012_agentName() throws Exception {
         needSubmitted();
         load(LocalDate.now().toString(), "", null);
@@ -490,8 +490,8 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(form + " | " + summary, listing + " | " + listing, "❌ Agent name (form | feedback summary) differs from the listing");
     }
 
-    // ════════════════ SC005 Feedback summary ════════════════
-    @Test(priority = 32, description = "TA_SC005_TC_001 — Verify the default view of the Audit Feedback Summary page.")
+    // ════════════════ SC_005 Feedback summary ════════════════
+    @Test(priority = 32, description = "TA_SC_005_TC_001 — Verify the default view of the Audit Feedback Summary page.")
     public void sc005_tc001_summaryView() {
         page.openFeedbackSummary();
         String t = page.getContentText();
@@ -499,7 +499,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getOptions("feedback_status"), Arrays.asList("Pending", "Shared"), "❌ Feedback Status options");
     }
 
-    @Test(priority = 33, description = "TA_SC005_TC_002 — Verify the Feedback Status filter functionality.")
+    @Test(priority = 33, description = "TA_SC_005_TC_002 — Verify the Feedback Status filter functionality.")
     public void sc005_tc002_feedbackStatus() {
         page.openFeedbackSummary();
         page.selectText("feedback_status", "Pending");
@@ -522,7 +522,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         return page.getFeedbackAuditeeOfTicket(QA_TICKET);
     }
 
-    @Test(priority = 34, description = "TA_SC005_TC_003 — Verify the Cancel functionality of Share Feedback Email.")
+    @Test(priority = 34, description = "TA_SC_005_TC_003 — Verify the Cancel functionality of Share Feedback Email.")
     public void sc005_tc003_shareCancel() throws Exception {
         String who = pendingAuditee();
         Assert.assertFalse(who.isEmpty(), "❌ The new audit is not in the pending feedback");
@@ -531,7 +531,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(pendingAuditee(), who, "❌ Not pending any more after Cancel");
     }
 
-    @Test(priority = 35, description = "TA_SC005_TC_004 — Verify the Share Feedback Email functionality.")
+    @Test(priority = 35, description = "TA_SC_005_TC_004 — Verify the Share Feedback Email functionality.")
     public void sc005_tc004_shareEmail() throws Exception {
         String who = pendingAuditee();
         page.clickShareEmail(who, true);
@@ -547,7 +547,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
     }
 
     // ════════════════ As Rakesh ════════════════
-    @Test(priority = 40, description = "TA_SC003_TC_007 — Verify the Auditor column for another user.")
+    @Test(priority = 40, description = "TA_SC_003_TC_007 — Verify the Auditor column for another user.")
     public void sc003_tc007_auditorForOtherUser() {
         List<Map<String, String>> rows = load(MAY1, MAY31, null);
         log("As Rakesh: Auditor values " + values(rows, "Auditor") + ", Auditor list " + page.getOptions(AUDITOR));
@@ -555,7 +555,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(rows.stream().filter(r -> r.get("Auditor").isEmpty()).count(), 0, "❌ Auditor is blank for Rakesh, but filled for Jaydeep Kar: ");
     }
 
-    // ════════════════ SC006 As a user without rights ════════════════
+    // ════════════════ SC_006 As a user without rights ════════════════
     private boolean refused(String path) throws Exception {
         driver.get(HOST + path);
         Thread.sleep(800);
@@ -564,14 +564,14 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
         return r;
     }
 
-    @Test(priority = 50, description = "TA_SC006_TC_001 — Verify the access right of the Parent Support Transaction Audits screen.")
+    @Test(priority = 50, description = "TA_SC_006_TC_001 — Verify the access right of the Parent Support Transaction Audits screen.")
     public void sc006_tc001_noRight() throws Exception {
         Assert.assertFalse(driver.getPageSource().contains("support_transaction_audit_listing"), "❌ The menu item is shown");
         Assert.assertTrue(refused("support_transaction_audit_listing"), "❌ Listing opens");
         Assert.assertTrue(refused("support_transaction_audit_feedback_summary?type=support_transaction_audit"), "❌ Feedback summary opens");
     }
 
-    @Test(priority = 51, description = "TA_SC006_TC_002 — Verify the access right of the audit form.")
+    @Test(priority = 51, description = "TA_SC_006_TC_002 — Verify the access right of the audit form.")
     public void sc006_tc002_auditFormNoRight() throws Exception {
         Assert.assertTrue(refused("support_transaction_audit_details?t_id=MzEwOTYz&viewFlag=1"), "❌ The audit form opens for a user without the right");
     }

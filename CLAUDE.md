@@ -5995,14 +5995,16 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
 
 No source document; cases written from live exploration. **User (2026-12-28): run as Jaydeep Kar** (user_id 6943); perform every function on
 the screens, saves included; automate one screen at a time, Call Audits first. Workbook: `~/Desktop/QA_Documents/Testcases Scripts/
-TC_Parent_Support_Quality.xlsx` (108 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
+TC_Parent_Support_Quality.xlsx` (111 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
 `fill_psq_it1.py`). Bugs: `Bug Evidence/JIRA_Parent_Support_Quality.txt` (not reported yet).
+
+**IDs (user, 2026-12-28): Scenario `CA_SC_001`, Test Case `CA_SC_001_TC_001`** (same as the Financial Reports workbook).
 
 | Code | Screen | URL | TCs |
 |---|---|---|---|
 | CA | Parent Support Call Audits | `parent_support_audit_listing` | 37 |
 | TA | Parent Support Transaction Audits | `support_transaction_audit_listing` | 36 |
-| CD | Support Quality Dashboard - Calls | `support_calls_quality_dashboard` | 18 |
+| CD | Support Quality Dashboard - Calls | `support_calls_quality_dashboard` | 21 |
 | TD | Support Quality Dashboard - Transactions | `support_transaction_quality_dashboard` | 17 |
 
 - **Data:** only Nov 2024 – May 2025 (use May 2025: 123 call / 246 transaction audits). The listings open with the logged-in auditor and
@@ -6032,9 +6034,9 @@ Files: `pages/Support/ParentSupportQuality/CallAuditsPage.java`, `testScripts/Su
   Audit Form blank, 3 Comparative View without parameters / NAN%, 4 Audit Type filter ignored (audit_type null), 5 Auditor blank per user,
   6 audit form URL opens without the right. Low: 7 no message after Share Feedback Email (`highlights_data is not defined`), 8 Feedback Status
   changes with the From date, 9 durations sort as text, 10 Quality Evaluator blank in the download, 11 spelling. 12 (Medium): May 2025 score 87.45% in the
-  listing vs 87.57% on the dashboard (two audits of 30-May-2025 stored as "90" without %). Not automated: SC004_TC_007 (blocked by Bug 1).
-- Skipped: SC004_TC_001 (Ticket Details shows Status ERROR). Email View has no emails at all on UAT.
-- **Used up:** all pending call feedback was shared (Shefali Sharma, Rakshita Singh, Ayesha Khan), so SC005_TC_003 / TC_004 now skip.
+  listing vs 87.57% on the dashboard (two audits of 30-May-2025 stored as "90" without %). Not automated: SC_004_TC_007 (blocked by Bug 1).
+- Skipped: SC_004_TC_001 (Ticket Details shows Status ERROR). Email View has no emails at all on UAT.
+- **Used up:** all pending call feedback was shared (Shefali Sharma, Rakshita Singh, Ayesha Khan), so SC_005_TC_003 / TC_004 now skip.
   Audit 702 has a "QA Auto feedback" text; the test never overwrites someone else's feedback.
 - The page scripts load late (Rocket Loader): wait for `__cfRLUnblockHandlers` and the form validator before clicking, or the form posts natively.
 
@@ -6044,7 +6046,7 @@ Files: `TransactionAuditsPage.java` (extends `CallAuditsPage`), `TransactionAudi
 `TRANSACTION_AUDITS_URL`, `Navigations.goToTransactionAudits()`.
 
 - The Audit Date filter works on Audit Completed Date. The listing matches Support Quality Dashboard - Transactions for May 2025.
-- **No ticket is found on UAT** (Fetch → "No ticket details found."), so the tests open the audit form with the link the popup builds. SC004_TC_005
+- **No ticket is found on UAT** (Fetch → "No ticket details found."), so the tests open the audit form with the link the popup builds. SC_004_TC_005
   needs `-DtaTicket=<id>`. Use ticket numbers of up to 9 digits: with 11 digits the parameters never appear after Next.
 - **Form:** Next creates the audit; S1–S18 Yes / No / NA. Critical = S1–S5, S16–S18 (weightage 5; one No = 0%), the others 1; NA is excluded.
   Remarks are mandatory. The bin icon discards an unfinished audit with a reason. A submitted audit cannot be deleted.
@@ -6054,3 +6056,16 @@ Files: `TransactionAuditsPage.java` (extends `CallAuditsPage`), `TransactionAudi
 - Bugs 13–21: 13 High (script in the remarks is executed on the form and the feedback summary). Medium: 14 agent name differs / blank, 15 View Audit
   Form "Invalid Survey Key", 16 stages missing in the filter, 17 Auditor blank per user, 18 form opens without the right, 19 audit saved for a ticket
   that does not exist. Low: 20 duration sorts as text, 21 Quality Evaluator blank in the download.
+
+### Support Quality Dashboard - Calls (CD) — automated 2026-12-28: 21 tests (21 TCs), 14 pass, 7 fail (bugs)
+
+Files: `CallsDashboardPage.java`, `CallsDashboardTest.java`, `SupportQualityDashboardCallstestng.xml`; `CALLS_QUALITY_DASHBOARD_URL`,
+`Navigations.goToCallsQualityDashboard()`; `readCsv()` in `ParentSupportQualityBaseTest`. Read-only.
+
+- Reports use May 2025 (`-DcdMonth=`); audits exist only for Nov 2024 – May 2025. All totals, weekly values, charts and agent pages agree with
+  each other; formulas: accuracy % = 100 − fatal audits / audits; defect % = defects / opportunities; Achieved Audit % = audits / calls.
+- Charts are ECharts 2 on canvas: read with `require('echarts').getInstanceById(<_echarts_instance_>)`; the icons need a real click at a position.
+  Save shows a preview, a click on it downloads ECharts.png. Chrome blocks several downloads from one script, so Download Data uses real clicks.
+- Popup pages refuse with "Access denied", normal pages with "Sorry! You are not authorise to access this screen."
+- Bugs 22–27: Medium: 22 agent with 0% missing (Nov 2024), 23 auditor sections incomplete (Nov / Dec 2024). Low: 24 no message without a month,
+  25 Chinese text and 100% for 0 defects, 26 two files with the name Defect_Pareto_report, 27 parameters sorted as text. Bug 12 also shows here.

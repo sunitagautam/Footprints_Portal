@@ -47,6 +47,18 @@ public abstract class ParentSupportQualityBaseTest extends BaseTest {
         current = key;
     }
 
+    /** CSV rows; quoted values can hold commas and line breaks */
+    protected static java.util.List<java.util.List<String>> readCsv(java.io.File f) throws Exception {
+        String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).replace("\uFEFF", "").replace("\r\n", "\n");
+        java.util.List<java.util.List<String>> out = new java.util.ArrayList<>(); java.util.List<String> row = new java.util.ArrayList<>(); StringBuilder c = new StringBuilder(); boolean q = false;
+        for (char x : (s.endsWith("\n") ? s : s + "\n").toCharArray()) {
+            if (x == '"') q = !q;
+            else if (!q && (x == ',' || x == '\n')) { row.add(c.toString().replaceAll("\\s+", " ").trim()); c.setLength(0); if (x == '\n') { out.add(row); row = new java.util.ArrayList<>(); } }
+            else c.append(x);
+        }
+        return out;
+    }
+
     private void relaunch() throws Exception {
         try { driver.quit(); } catch (Exception ignored) { }
         openBrowser("chrome");

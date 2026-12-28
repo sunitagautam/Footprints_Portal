@@ -22,9 +22,9 @@ import static pages.Support.ParentSupportQuality.CallAuditsPage.*;
 // PARENT SUPPORT CALL AUDITS (Support → Parent Support Quality)
 // Test cases: TC_Parent_Support_Quality.xlsx, sheet TC_CallAudits. Runs as Jaydeep Kar; re-audit as Rakesh; access as Aijaz Ahmed.
 // Saves (approved by the user, 2026-12-28): Quality Manager Feedback on audit 702, Initiate Re-Audit on call 30891 and one
-// Share Feedback Email. Each run shares the feedback of one more auditee, so SC005_TC_003 / TC_004 skip when none is Pending.
+// Share Feedback Email. Each run shares the feedback of one more auditee, so SC_005_TC_003 / TC_004 skip when none is Pending.
 // UAT has call audits only from Nov 2024 to May 2025.
-// Not automated: SC004_TC_007 (blocked by Bug 1: the re-audit form shows no questions).
+// Not automated: SC_004_TC_007 (blocked by Bug 1: the re-audit form shows no questions).
 // Overrides: -DcaFrom, -DcaAuditee, -DcaCallId, -DcaAuditId, -DcaShareAuditee.
 // ═══════════════════════════════════════════════════════════════
 public class CallAuditsTest extends ParentSupportQualityBaseTest {
@@ -73,8 +73,8 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         for (Map<String, String> r : rows) { String d = r.get(col).substring(0, 10); Assert.assertTrue(d.compareTo(from) >= 0 && d.compareTo(to) <= 0, "❌ " + col + " " + d + " is outside " + from + " to " + to); }
     }
 
-    // ════════════════ SC001 View ════════════════
-    @Test(priority = 1, description = "CA_SC001_TC_001 — Verify the default view of the Parent Support Call Audits screen.")
+    // ════════════════ SC_001 View ════════════════
+    @Test(priority = 1, description = "CA_SC_001_TC_001 — Verify the default view of the Parent Support Call Audits screen.")
     public void sc001_tc001_defaultView() {
         log("Menu " + page.getMenuPaths() + " | heading " + page.getHeading() + " | columns " + page.getHeaders() + " | " + page.getExportButtons());
         SoftAssert a = new SoftAssert();
@@ -88,7 +88,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 2, description = "CA_SC001_TC_002 — Verify the default filter values.")
+    @Test(priority = 2, description = "CA_SC_001_TC_002 — Verify the default filter values.")
     public void sc001_tc002_defaultFilters() throws Exception {
         String user = getUserForScreen(MAIN);
         Assert.assertEquals(page.getSelectedText(AUDITOR), user, "❌ Default Auditor");
@@ -99,8 +99,8 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertFalse(page.isReAuditTicked(), "❌ Only ReAudit is ticked by default");
     }
 
-    // ════════════════ SC002 Filters ════════════════
-    @Test(priority = 3, description = "CA_SC002_TC_001 — Verify the Audit Date filter functionality.")
+    // ════════════════ SC_002 Filters ════════════════
+    @Test(priority = 3, description = "CA_SC_002_TC_001 — Verify the Audit Date filter functionality.")
     public void sc002_tc001_auditDate() {
         int total = all().size();
         List<Map<String, String>> may = load(MAY1, MAY31, null);
@@ -109,7 +109,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         assertDates(may, AUDIT_DATE, MAY1, MAY31);
     }
 
-    @Test(priority = 12, description = "CA_SC002_TC_011 — Verify the Audit Date range validation.")
+    @Test(priority = 12, description = "CA_SC_002_TC_011 — Verify the Audit Date range validation.")
     public void sc002_tc011_dateRange() {
         String today = LocalDate.now().toString();
         for (String d : new String[]{AUDIT_FROM, AUDIT_TO}) Assert.assertTrue(page.getDateLimits(d).split(" \\| ")[1].compareTo(today) <= 0, "❌ Future dates can be selected: " + d + " " + page.getDateLimits(d));
@@ -124,7 +124,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         assertDates(rows, AUDIT_DATE, "2025-05-30", "2025-05-30");
     }
 
-    @Test(priority = 4, description = "CA_SC002_TC_002 — Verify the Auditee filter functionality.")
+    @Test(priority = 4, description = "CA_SC_002_TC_002 — Verify the Auditee filter functionality.")
     public void sc002_tc002_auditee() {
         long expected = all().stream().filter(r -> r.get("Auditee").equals(AGENT)).count();
         List<Map<String, String>> rows = load(FROM, "", () -> page.selectText(AUDITEE, AGENT));
@@ -136,7 +136,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         log("⚠ Agents listed more than once (QueryLogs, not asserted): " + same.values());
     }
 
-    @Test(priority = 5, description = "CA_SC002_TC_003 — Verify the Auditor filter functionality.")
+    @Test(priority = 5, description = "CA_SC_002_TC_003 — Verify the Auditor filter functionality.")
     public void sc002_tc003_auditor() throws Exception {
         String me = getUserForScreen(MAIN);
         long mine = all().stream().filter(r -> r.get("Auditor").equals(me)).count();
@@ -147,7 +147,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(load(FROM, "", () -> page.selectText(AUDITOR, "Kapil Gupta")).size(), 0, "❌ Kapil Gupta has no audit in the full list");
     }
 
-    @Test(priority = 6, description = "CA_SC002_TC_004 — Verify the Audit Type filter functionality.")
+    @Test(priority = 6, description = "CA_SC_002_TC_004 — Verify the Audit Type filter functionality.")
     public void sc002_tc004_auditType() {
         SoftAssert a = new SoftAssert();
         for (String type : new String[]{"Post-Audit", "Pre-Audit"}) {
@@ -159,7 +159,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 7, description = "CA_SC002_TC_005 — Verify the Call Date filter functionality.")
+    @Test(priority = 7, description = "CA_SC_002_TC_005 — Verify the Call Date filter functionality.")
     public void sc002_tc005_callDate() {
         long expected = all().stream().filter(r -> r.get(CALL_DATE).compareTo(MAY1) >= 0 && r.get(CALL_DATE).compareTo("2025-05-16") < 0).count();
         List<Map<String, String>> rows = load(FROM, "", () -> { page.setDate(CALL_FROM, MAY1); page.setDate(CALL_TO, "2025-05-15"); });
@@ -181,10 +181,10 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         }
         Assert.assertEquals(sum, d.size(), "❌ The three ranges together are not all audits");
     }
-    @Test(priority = 8, description = "CA_SC002_TC_006 — Verify the Call Duration filter functionality.") public void sc002_tc006_callDuration() { durationFilter(CALL_DURATION, CALL_DUR); }
-    @Test(priority = 11, description = "CA_SC002_TC_009 — Verify the Audit Duration filter functionality.") public void sc002_tc009_auditDuration() { durationFilter(AUDIT_DURATION, AUDIT_DUR); }
+    @Test(priority = 8, description = "CA_SC_002_TC_006 — Verify the Call Duration filter functionality.") public void sc002_tc006_callDuration() { durationFilter(CALL_DURATION, CALL_DUR); }
+    @Test(priority = 11, description = "CA_SC_002_TC_009 — Verify the Audit Duration filter functionality.") public void sc002_tc009_auditDuration() { durationFilter(AUDIT_DURATION, AUDIT_DUR); }
 
-    @Test(priority = 9, description = "CA_SC002_TC_007 — Verify the Only ReAudit filter functionality.")
+    @Test(priority = 9, description = "CA_SC_002_TC_007 — Verify the Only ReAudit filter functionality.")
     public void sc002_tc007_onlyReAudit() {
         List<Map<String, String>> rows = load(FROM, "", () -> page.setReAudit(true));
         log("Only ReAudit: " + rows.size() + " rows, sent " + page.getAppliedFilter("only_reaudit_done") + ", still ticked " + page.isReAuditTicked());
@@ -192,7 +192,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertTrue(page.isReAuditTicked(), "❌ The tick is not kept");
     }
 
-    @Test(priority = 10, description = "CA_SC002_TC_008 — Verify the Ticket Stage filter functionality.")
+    @Test(priority = 10, description = "CA_SC_002_TC_008 — Verify the Ticket Stage filter functionality.")
     public void sc002_tc008_ticketStage() {
         Map<String, Long> grid = all().stream().collect(Collectors.groupingBy(r -> r.get("Ticket Stage"), Collectors.counting()));
         log("Stages in the grid: " + grid + " | in the filter: " + page.getOptions(STAGE));
@@ -203,7 +203,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         }
     }
 
-    @Test(priority = 12, description = "CA_SC002_TC_010 — Verify the search functionality with multiple filters.")
+    @Test(priority = 12, description = "CA_SC_002_TC_010 — Verify the search functionality with multiple filters.")
     public void sc002_tc010_together() {
         List<Map<String, String>> rows = load(MAY1, MAY31, () -> { page.selectText(AUDITEE, AGENT); page.selectValue(AUDIT_DURATION, "less_than_10"); });
         log(rows.size() + " rows for " + AGENT + ", May 2025, 0-10 minutes");
@@ -213,8 +213,8 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getSelectedText(AUDITEE) + page.getSelectedValue(AUDIT_DURATION) + page.getSelectedValue(AUDIT_FROM) + page.getSelectedValue(AUDIT_TO), AGENT + "less_than_10" + MAY1 + MAY31, "❌ Filters not kept");
     }
 
-    // ════════════════ SC003 Grid ════════════════
-    @Test(priority = 13, description = "CA_SC003_TC_001 — Verify the audit details in the grid.")
+    // ════════════════ SC_003 Grid ════════════════
+    @Test(priority = 13, description = "CA_SC_003_TC_001 — Verify the audit details in the grid.")
     public void sc003_tc001_gridData() {
         List<Map<String, String>> rows = all();
         SoftAssert a = new SoftAssert();
@@ -228,7 +228,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 14, description = "CA_SC003_TC_002 — Verify the totals below the grid.")
+    @Test(priority = 14, description = "CA_SC_003_TC_002 — Verify the totals below the grid.")
     public void sc003_tc002_footer() {
         List<Map<String, String>> rows = all();
         String f = page.getFooter();
@@ -240,7 +240,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(Double.parseDouble(footer(f, "Average Quality Score:").replace("%", "")), avg, 0.006, "❌ Average Quality Score");
     }
 
-    @Test(priority = 15, description = "CA_SC003_TC_003 — Verify the search bar functionality.")
+    @Test(priority = 15, description = "CA_SC_003_TC_003 — Verify the search bar functionality.")
     public void sc003_tc003_search() throws Exception {
         List<Map<String, String>> rows = all();
         page.search(AGENT);
@@ -250,7 +250,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getEmptyMessage(), "No matching records found", "❌ Search without a match");
     }
 
-    @Test(priority = 15, description = "CA_SC003_TC_005 — Verify the pagination functionality.")
+    @Test(priority = 15, description = "CA_SC_003_TC_005 — Verify the pagination functionality.")
     public void sc003_tc005_pagination() throws Exception {
         int total = all().size();
         Assert.assertEquals(page.getRowsOnPage(), 10, "❌ Rows on page 1");
@@ -261,7 +261,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertTrue(page.getInfoText().contains("1 to 10 of " + total), "❌ Page 1: " + page.getInfoText());
     }
 
-    @Test(priority = 15, description = "CA_SC003_TC_004 — Verify the sorting functionality.")
+    @Test(priority = 15, description = "CA_SC_003_TC_004 — Verify the sorting functionality.")
     public void sc003_tc004_sorting() throws Exception {
         all();
         SoftAssert a = new SoftAssert();
@@ -284,7 +284,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 16, description = "CA_SC003_TC_006 — Verify the download report functionality and format.")
+    @Test(priority = 16, description = "CA_SC_003_TC_006 — Verify the download report functionality and format.")
     public void sc003_tc006_download() throws Exception {
         List<Map<String, String>> rows = load(MAY1, MAY31, null);
         File f = page.downloadExport("Parent_Suport_Call_Audit_Listing_");
@@ -306,7 +306,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 16, description = "CA_SC003_TC_008 — Verify the screen when no records are available.")
+    @Test(priority = 16, description = "CA_SC_003_TC_008 — Verify the screen when no records are available.")
     public void sc003_tc008_noRecords() throws Exception {
         page.search();
         if (page.getTotalCount() > 0) throw new SkipException("There are audits from yesterday to today");
@@ -317,7 +317,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertFalse(result.isEmpty() || result.contains("Failed") || result.contains("rror"), "❌ Download without audits: " + result);
     }
 
-    @Test(priority = 16, description = "CA_SC003_TC_009 — Verify the audit count and quality score against the Support Quality Dashboard - Calls.")
+    @Test(priority = 16, description = "CA_SC_003_TC_009 — Verify the audit count and quality score against the Support Quality Dashboard - Calls.")
     public void sc003_tc009_dashboard() {
         Map<String, List<Integer>> list = load(MAY1, MAY31, null).stream().collect(Collectors.groupingBy(r -> r.get("Auditee"), TreeMap::new, Collectors.mapping(r -> Integer.parseInt(r.get("Score").replace("%", "")), Collectors.toList())));
         Map<String, double[]> dash = page.getDashboardScores(MAY1);
@@ -348,8 +348,8 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         return out;
     }
 
-    // ════════════════ SC004 Row actions ════════════════
-    @Test(priority = 17, description = "CA_SC004_TC_001 — Verify the Ticket Details popup functionality.")
+    // ════════════════ SC_004 Row actions ════════════════
+    @Test(priority = 17, description = "CA_SC_004_TC_001 — Verify the Ticket Details popup functionality.")
     public void sc004_tc001_ticketDetails() throws Exception {
         List<Map<String, String>> rows = all();
         String call = page.getCallIdWithTicket();
@@ -361,7 +361,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         if (t.contains("ERROR")) throw new SkipException("Popup opens, but Freshdesk returns Status ERROR on UAT (QueryLogs)");
     }
 
-    @Test(priority = 18, description = "CA_SC004_TC_002 — Verify the Audit Feedback popup functionality.")
+    @Test(priority = 18, description = "CA_SC_004_TC_002 — Verify the Audit Feedback popup functionality.")
     public void sc004_tc002_feedbackPopup() throws Exception {
         load(MAY1, MAY31, null);
         String t = page.openRowPopup(CALL_ID, "pop_call_audit_feedback");
@@ -371,7 +371,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         for (String s : saved) Assert.assertTrue(t.contains(s), "❌ Not shown: " + s);
     }
 
-    @Test(priority = 19, description = "CA_SC004_TC_003 — Verify the View Audit Form functionality.")
+    @Test(priority = 19, description = "CA_SC_004_TC_003 — Verify the View Audit Form functionality.")
     public void sc004_tc003_viewForm() {
         Map<String, String> r = load(MAY1, MAY31, null).get(0);
         driver.get(page.getRowLink("", "parent_support_audit_details"));
@@ -385,7 +385,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 20, description = "CA_SC004_TC_004 — Verify the Comparative View functionality and the Variance Report.")
+    @Test(priority = 20, description = "CA_SC_004_TC_004 — Verify the Comparative View functionality and the Variance Report.")
     public void sc004_tc004_comparativeView() throws Exception {
         Map<String, String> r = load(MAY1, MAY31, null).get(0);
         driver.get(page.getRowLink("", "parent_support_call_reaudit"));
@@ -402,7 +402,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         a.assertAll();
     }
 
-    @Test(priority = 21, description = "CA_SC004_TC_008 — Verify the Quality Manager Feedback functionality.")
+    @Test(priority = 21, description = "CA_SC_004_TC_008 — Verify the Quality Manager Feedback functionality.")
     public void sc004_tc008_managerFeedback() throws Exception {
         String url = HOST + "parent_support_call_reaudit?audit_id=" + Base64.getEncoder().encodeToString(AUDIT_ID.getBytes()) + "&type=parent_support&viewFlag=1";
         driver.get(url);
@@ -417,7 +417,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getManagerFeedback(), text, "❌ The feedback is not saved");
     }
 
-    @Test(priority = 21, description = "CA_SC004_TC_009 — Verify the Quality Manager Feedback with special characters and script text.")
+    @Test(priority = 21, description = "CA_SC_004_TC_009 — Verify the Quality Manager Feedback with special characters and script text.")
     public void sc004_tc009_feedbackSpecialText() throws Exception {
         String url = HOST + "parent_support_call_reaudit?audit_id=" + Base64.getEncoder().encodeToString(AUDIT_ID.getBytes()) + "&type=parent_support&viewFlag=1";
         driver.get(url);
@@ -433,8 +433,8 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(saved, text, "❌ The feedback is not shown as entered");
     }
 
-    // ════════════════ SC005 Feedback summary ════════════════
-    @Test(priority = 22, description = "CA_SC005_TC_001 — Verify the default view of the Audit Feedback Summary page.")
+    // ════════════════ SC_005 Feedback summary ════════════════
+    @Test(priority = 22, description = "CA_SC_005_TC_001 — Verify the default view of the Audit Feedback Summary page.")
     public void sc005_tc001_summaryView() {
         page.openFeedbackSummary();
         String t = page.getContentText();
@@ -442,7 +442,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(page.getOptions("feedback_status"), Arrays.asList("Pending", "Shared"), "❌ Feedback Status options");
     }
 
-    @Test(priority = 22, description = "CA_SC005_TC_002 — Verify the Feedback Status filter functionality.")
+    @Test(priority = 22, description = "CA_SC_005_TC_002 — Verify the Feedback Status filter functionality.")
     public void sc005_tc002_feedbackStatus() {
         page.openFeedbackSummary();
         page.selectText("feedback_status", "Pending");
@@ -458,7 +458,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(after, "Pending", "❌ Changing the From date changed Feedback Status by itself");
     }
 
-    @Test(priority = 23, description = "CA_SC005_TC_003 — Verify the Cancel functionality of Share Feedback Email.")
+    @Test(priority = 23, description = "CA_SC_005_TC_003 — Verify the Cancel functionality of Share Feedback Email.")
     public void sc005_tc003_shareCancel() throws Exception {
         List<String> before = pending();
         Assert.assertEquals(page.clickShareEmail(before.get(0), false), "Do you wish to send feedback email to " + before.get(0) + " ?", "❌ Confirm text");
@@ -473,7 +473,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         return page.getShareableAuditees();
     }
 
-    @Test(priority = 24, description = "CA_SC005_TC_004 — Verify the Share Feedback Email functionality.")
+    @Test(priority = 24, description = "CA_SC_005_TC_004 — Verify the Share Feedback Email functionality.")
     public void sc005_tc004_shareEmail() throws Exception {
         List<String> before = pending();
         String who = System.getProperty("caShareAuditee", before.get(0));
@@ -492,7 +492,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
     }
 
     // ════════════════ As Rakesh ════════════════
-    @Test(priority = 30, description = "CA_SC003_TC_007 — Verify the Auditor column for another user.")
+    @Test(priority = 30, description = "CA_SC_003_TC_007 — Verify the Auditor column for another user.")
     public void sc003_tc007_auditorForOtherUser() {
         List<Map<String, String>> rows = load(MAY1, MAY31, null);
         log("As Rakesh: Auditor values " + values(rows, "Auditor") + ", Auditor list " + page.getOptions(AUDITOR));
@@ -500,7 +500,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(rows.stream().filter(r -> r.get("Auditor").isEmpty()).count(), 0, "❌ Auditor is blank for Rakesh, but filled for Jaydeep Kar: ");
     }
 
-    @Test(priority = 31, description = "CA_SC004_TC_005 — Verify the Cancel functionality of Initiate Re-Audit.")
+    @Test(priority = 31, description = "CA_SC_004_TC_005 — Verify the Cancel functionality of Initiate Re-Audit.")
     public void sc004_tc005_reAuditCancel() throws Exception {
         load(MAY1, MAY31, null);
         log("Actions " + page.getRowActions());
@@ -510,7 +510,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertEquals(driver.getWindowHandles().size(), tabs, "❌ Cancel opened the audit form");
     }
 
-    @Test(priority = 32, description = "CA_SC004_TC_006 — Verify the Initiate Re-Audit functionality.")
+    @Test(priority = 32, description = "CA_SC_004_TC_006 — Verify the Initiate Re-Audit functionality.")
     public void sc004_tc006_reAudit() throws Exception {
         load(MAY1, MAY31, null);
         String main = driver.getWindowHandle();
@@ -535,7 +535,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         }
     }
 
-    // ════════════════ SC006 As a user without rights ════════════════
+    // ════════════════ SC_006 As a user without rights ════════════════
     private boolean refused(String path) throws Exception {
         driver.get(HOST + path);
         Thread.sleep(800);
@@ -544,7 +544,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         return r;
     }
 
-    @Test(priority = 40, description = "CA_SC006_TC_001 — Verify the access right of the Parent Support Call Audits screen.")
+    @Test(priority = 40, description = "CA_SC_006_TC_001 — Verify the access right of the Parent Support Call Audits screen.")
     public void sc006_tc001_noRight() throws Exception {
         Assert.assertFalse(driver.getPageSource().contains("parent_support_audit_listing"), "❌ The menu item is shown");
         Assert.assertTrue(refused("parent_support_audit_listing"), "❌ Listing opens");
@@ -552,7 +552,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
         Assert.assertTrue(refused("parent_support_call_reaudit?audit_id=NzAy&type=parent_support&viewFlag=1"), "❌ Comparative View opens");
     }
 
-    @Test(priority = 41, description = "CA_SC006_TC_002 — Verify the access right of the audit form.")
+    @Test(priority = 41, description = "CA_SC_006_TC_002 — Verify the access right of the audit form.")
     public void sc006_tc002_auditFormNoRight() throws Exception {
         Assert.assertTrue(refused("parent_support_audit_details?c_id=MzA4NzE=&viewFlag=1"), "❌ Call Audit Details opens for a user without the right");
     }
