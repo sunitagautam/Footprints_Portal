@@ -33,6 +33,12 @@ public final class IAutoConstant {
             "https://test-franchise.footprintseducation.in/parent_support_audit_listing";
     public static final String CALL_AUDIT_FEEDBACK_SUMMARY_URL =
             "https://test-franchise.footprintseducation.in/parent_support_audit_feedback_summary?type=parent_support";
+    public static final String TRANSACTION_AUDITS_URL =
+            "https://test-franchise.footprintseducation.in/support_transaction_audit_listing";
+    public static final String TRANSACTION_AUDIT_FEEDBACK_SUMMARY_URL =
+            "https://test-franchise.footprintseducation.in/support_transaction_audit_feedback_summary?type=support_transaction_audit";
+    public static final String TRANSACTIONS_QUALITY_DASHBOARD_URL =
+            "https://test-franchise.footprintseducation.in/support_transaction_quality_dashboard";
     public static final String CALLS_QUALITY_DASHBOARD_URL =
             "https://test-franchise.footprintseducation.in/support_calls_quality_dashboard";
 

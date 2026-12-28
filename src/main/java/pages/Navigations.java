@@ -542,6 +542,14 @@ public class Navigations {
         Thread.sleep(700);
     }
 
+    // Support → Parent Support Quality → Parent Support Transaction Audits
+    public void goToTransactionAudits() throws InterruptedException {
+        closeModalIfOpen();
+        driver.get(utils.IAutoConstant.TRANSACTION_AUDITS_URL);
+        System.out.println("✅ Navigated to: Parent Support Transaction Audits");
+        Thread.sleep(700);
+    }
+
     // Support → Payout → Payout Adjustment Transfer
     public void goToPayoutAdjustmentTransfer() throws InterruptedException {
         closeModalIfOpen();

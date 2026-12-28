@@ -5995,13 +5995,13 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
 
 No source document; cases written from live exploration. **User (2026-12-28): run as Jaydeep Kar** (user_id 6943); perform every function on
 the screens, saves included; automate one screen at a time, Call Audits first. Workbook: `~/Desktop/QA_Documents/Testcases Scripts/
-TC_Parent_Support_Quality.xlsx` (102 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
+TC_Parent_Support_Quality.xlsx` (108 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
 `fill_psq_it1.py`). Bugs: `Bug Evidence/JIRA_Parent_Support_Quality.txt` (not reported yet).
 
 | Code | Screen | URL | TCs |
 |---|---|---|---|
 | CA | Parent Support Call Audits | `parent_support_audit_listing` | 37 |
-| TA | Parent Support Transaction Audits | `support_transaction_audit_listing` | 30 |
+| TA | Parent Support Transaction Audits | `support_transaction_audit_listing` | 36 |
 | CD | Support Quality Dashboard - Calls | `support_calls_quality_dashboard` | 18 |
 | TD | Support Quality Dashboard - Transactions | `support_transaction_quality_dashboard` | 17 |
 
@@ -6019,7 +6019,7 @@ TC_Parent_Support_Quality.xlsx` (102 TCs, QueryLogs Q1–Q22; builder `_builder_
 - **Users:** Jaydeep Kar (right Parent_Support_Quality_Lead) opens all 4 screens but has no Initiate Re-Audit icon; Rakesh (also
   Parent_Support_Quality_Evaluator) has it. Aijaz Ahmed has no right. The Auditor list and the Auditor column know only Kapil Gupta and the
   logged-in user, so the column is blank for Rakesh.
-- **Candidate bugs on the other screens (not reported):** stages missing in the Transactions filter, Chinese no-data text in charts, target
+- **Candidate bugs on the dashboards (not reported):** Chinese no-data text in charts, target
   80% vs 90% in the Transactions total.
 
 ### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 23 pass, 10 fail (bugs), 3 skipped
@@ -6037,3 +6037,20 @@ Files: `pages/Support/ParentSupportQuality/CallAuditsPage.java`, `testScripts/Su
 - **Used up:** all pending call feedback was shared (Shefali Sharma, Rakshita Singh, Ayesha Khan), so SC005_TC_003 / TC_004 now skip.
   Audit 702 has a "QA Auto feedback" text; the test never overwrites someone else's feedback.
 - The page scripts load late (Rocket Loader): wait for `__cfRLUnblockHandlers` and the form validator before clicking, or the form posts natively.
+
+### Parent Support Transaction Audits (TA) — automated 2026-12-28: 36 tests (36 TCs), 24 pass, 10 fail (bugs), 2 skipped
+
+Files: `TransactionAuditsPage.java` (extends `CallAuditsPage`), `TransactionAuditsTest.java`, `ParentSupportTransactionAuditstestng.xml`;
+`TRANSACTION_AUDITS_URL`, `Navigations.goToTransactionAudits()`.
+
+- The Audit Date filter works on Audit Completed Date. The listing matches Support Quality Dashboard - Transactions for May 2025.
+- **No ticket is found on UAT** (Fetch → "No ticket details found."), so the tests open the audit form with the link the popup builds. SC004_TC_005
+  needs `-DtaTicket=<id>`. Use ticket numbers of up to 9 digits: with 11 digits the parameters never appear after Next.
+- **Form:** Next creates the audit; S1–S18 Yes / No / NA. Critical = S1–S5, S16–S18 (weightage 5; one No = 0%), the others 1; NA is excluded.
+  Remarks are mandatory. The bin icon discards an unfinished audit with a reason. A submitted audit cannot be deleted.
+- **Each full run saves one audit** (QA ticket 99ddHHmm0, agent "QA Compare Dormant Agent") and shares its feedback. The app shows that agent (id
+  16497) as "Jancy Rani.S" on the form and in the feedback (Bug 14), so the email is for that user. `-DtaAudit=<ticket>` re-checks an audit of the
+  same day without saving a new one.
+- Bugs 13–21: 13 High (script in the remarks is executed on the form and the feedback summary). Medium: 14 agent name differs / blank, 15 View Audit
+  Form "Invalid Survey Key", 16 stages missing in the filter, 17 Auditor blank per user, 18 form opens without the right, 19 audit saved for a ticket
+  that does not exist. Low: 20 duration sorts as text, 21 Quality Evaluator blank in the download.

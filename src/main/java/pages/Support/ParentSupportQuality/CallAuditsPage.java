@@ -27,6 +27,9 @@ public class CallAuditsPage extends FinancialReportPage {
         super(driver, "#datatable_call_audit_listing", "parent_support_audit_listing");
     }
 
+    // For the Transaction Audits listing, which has the same filters
+    protected CallAuditsPage(WebDriver driver, String table, String url) { super(driver, table, url); }
+
     @Override public String getHeading() {
         return str("var h=[].filter.call(document.querySelectorAll('.content-wrapper h2,.content-wrapper h4,.content-wrapper h5'),function(x){return x.offsetWidth>0;})[0]; return h?h.textContent.replace(/\\s+/g,' ').trim():'';");
     }
@@ -166,6 +169,15 @@ public class CallAuditsPage extends FinancialReportPage {
         Thread.sleep(3000);
         System.out.println("▶ Next → " + msg);
         return msg;
+    }
+
+    // ✅ The page reloads some seconds after Next: waits up to 30 s for the parameters; returns their number
+    public int waitForQuestions() throws InterruptedException {
+        for (int i = 0; i < 60; i++) {
+            try { if (getQuestionCount() > 0) { hideApiDebugPanel(); return getQuestionCount(); } } catch (org.openqa.selenium.WebDriverException reloading) { /* page is reloading */ }
+            Thread.sleep(500);
+        }
+        return 0;
     }
 
     // ════════════════ Call Re-Audit Details (Comparative View) ════════════════

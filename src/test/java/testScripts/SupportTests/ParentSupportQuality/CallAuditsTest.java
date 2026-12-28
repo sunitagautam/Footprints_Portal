@@ -521,7 +521,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
             Thread.sleep(2000);
             String phone = page.getFormValue("Phone Number"), agent = page.getFormValue("Agent Name");
             String msg = page.clickNext();
-            int q = page.getQuestionCount();
+            int q = page.waitForQuestions();
             log("Phone [" + phone + "], Agent [" + agent + "], Next → " + msg + ", questions " + q);
             SoftAssert a = new SoftAssert();
             a.assertFalse(phone.isEmpty(), "❌ Phone Number is blank");
