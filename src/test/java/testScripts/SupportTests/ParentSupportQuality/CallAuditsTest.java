@@ -24,7 +24,7 @@ import static pages.Support.ParentSupportQuality.CallAuditsPage.*;
 // Saves (approved by the user, 2026-12-28): Quality Manager Feedback on audit 702, Initiate Re-Audit on call 30891 and one
 // Share Feedback Email. Each run shares the feedback of one more auditee, so SC_005_TC_003 / TC_004 skip when none is Pending.
 // UAT has call audits only from Nov 2024 to May 2025.
-// Not automated: SC_004_TC_007 (blocked by Bug 1: the re-audit form shows no questions).
+// Not automated: SC_004_TC_007 (needs a call that has call records; UAT has none).
 // Overrides: -DcaFrom, -DcaAuditee, -DcaCallId, -DcaAuditId, -DcaShareAuditee.
 // ═══════════════════════════════════════════════════════════════
 public class CallAuditsTest extends ParentSupportQualityBaseTest {
@@ -46,6 +46,12 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
     }
 
     // ════════════════ Helpers ════════════════
+    // ✅ The audit form looks the call up in the call records. UAT has none (it works on live), so all four details are blank there
+    private void skipIfNoCallRecord() {
+        for (String l : new String[]{"Phone Number", "Transaction Date & Time", CALL_DUR, "Agent Name"}) if (!page.getFormValue(l).isEmpty()) return;
+        throw new SkipException("The call has no call record on this server: phone number, date, duration and agent are blank");
+    }
+
     // ✅ All auditors, audit date from..to ("" = today), then the extra filter, then Search
     private List<Map<String, String>> load(String from, String to, Runnable extra) {
         page.selectValue(AUDITOR, "");
@@ -375,6 +381,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
     public void sc004_tc003_viewForm() {
         Map<String, String> r = load(MAY1, MAY31, null).get(0);
         driver.get(page.getRowLink("", "parent_support_audit_details"));
+        skipIfNoCallRecord();
         SoftAssert a = new SoftAssert();
         for (String l : new String[]{"Phone Number", "Transaction Date & Time", "Call Duration", "Agent Name", "Quality Evaluator"}) {
             String v = page.getFormValue(l);
@@ -520,6 +527,7 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
             for (String h : driver.getWindowHandles()) if (!h.equals(main)) driver.switchTo().window(h);
             Thread.sleep(2000);
             String phone = page.getFormValue("Phone Number"), agent = page.getFormValue("Agent Name");
+            skipIfNoCallRecord(); // before Next, so nothing is saved
             String msg = page.clickNext();
             int q = page.waitForQuestions();
             log("Phone [" + phone + "], Agent [" + agent + "], Next → " + msg + ", questions " + q);

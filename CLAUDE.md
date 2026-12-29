@@ -5993,7 +5993,7 @@ screen. It says all screens run on V1, but Budget Heads / Expenses calls go to V
 
 ## Requirements — Support → Parent Support Quality (started 2026-12-28, Call Audits automated)
 
-No source document; cases written from live exploration. **User (2026-12-28): run as Jaydeep Kar** (user_id 6943); perform every function on
+JIRA task for the test cases: SDA-14424. No source document; cases written from live exploration. **User (2026-12-28): run as Jaydeep Kar** (user_id 6943); perform every function on
 the screens, saves included; automate one screen at a time, Call Audits first. Workbook: `~/Desktop/QA_Documents/Testcases Scripts/
 TC_Parent_Support_Quality.xlsx` (114 TCs, QueryLogs Q1–Q22; builder `_builder_scripts/psq_cases.py` + `build_psq.py --force`, then
 `fill_psq_it1.py`). Bugs: `Bug Evidence/JIRA_Parent_Support_Quality.txt` (not reported yet).
@@ -6021,19 +6021,20 @@ TC_Parent_Support_Quality.xlsx` (114 TCs, QueryLogs Q1–Q22; builder `_builder_
 - **Users:** Jaydeep Kar (right Parent_Support_Quality_Lead) opens all 4 screens but has no Initiate Re-Audit icon; Rakesh (also
   Parent_Support_Quality_Evaluator) has it. Aijaz Ahmed has no right. The Auditor list and the Auditor column know only Kapil Gupta and the
   logged-in user, so the column is blank for Rakesh.
-- **All 4 screens are automated (2026-12-28): 114 TCs, 113 tests, 28 bugs (2 High, 15 Medium, 11 Low; none in JIRA yet).**
+- **All 4 screens are automated (2026-12-28): 114 TCs, 113 tests, 26 bugs (1 High, 14 Medium, 11 Low).**
 
-### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 23 pass, 10 fail (bugs), 3 skipped
+### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 23 pass, 8 fail (bugs), 5 skipped
 
 Files: `pages/Support/ParentSupportQuality/CallAuditsPage.java`, `testScripts/SupportTests/ParentSupportQuality/CallAuditsTest.java` +
 `ParentSupportQualityBaseTest.java` (switches user per test: `userFor()`), `ParentSupportCallAuditstestng.xml`; `CALL_AUDITS_URL`,
 `Navigations.goToCallAudits()`; `input_UserRights.xlsx` rows "Parent Support Quality" and "Parent Support Quality No Access".
 
-- Bug 1 High: Initiate Re-Audit → Next answers "Audit record updated !" but shows the same blank form, never the questions. Medium: 2 View
-  Audit Form blank, 3 Comparative View without parameters / NAN%, 4 Audit Type filter ignored (audit_type null), 5 Auditor blank per user,
+- **Bugs 1 and 2 CLOSED, not a bug (user, 2026-12-29: works on live). Do not report again.** The form looks the call up by `c_id` and UAT has no call
+  records (`call_records?type=parent` = 0 calls), so it is blank there and sc004_tc003 / sc004_tc006 skip. 26 bugs to report.
+- Medium: 3 Comparative View without parameters / NAN%, 4 Audit Type filter ignored (audit_type null), 5 Auditor blank per user,
   6 audit form URL opens without the right. Low: 7 no message after Share Feedback Email (`highlights_data is not defined`), 8 Feedback Status
   changes with the From date, 9 durations sort as text, 10 Quality Evaluator blank in the download, 11 spelling. 12 (Medium): May 2025 score 87.45% in the
-  listing vs 87.57% on the dashboard (two audits of 30-May-2025 stored as "90" without %). Not automated: SC_004_TC_007 (blocked by Bug 1).
+  listing vs 87.57% on the dashboard (two audits of 30-May-2025 stored as "90" without %). Not automated: SC_004_TC_007 (needs a call with call records).
 - Skipped: SC_004_TC_001 (Ticket Details shows Status ERROR). Email View has no emails at all on UAT.
 - **Used up:** all pending call feedback was shared (Shefali Sharma, Rakshita Singh, Ayesha Khan), so SC_005_TC_003 / TC_004 now skip.
   Audit 702 has a "QA Auto feedback" text; the test never overwrites someone else's feedback.
