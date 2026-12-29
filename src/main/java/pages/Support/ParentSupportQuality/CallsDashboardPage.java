@@ -38,6 +38,7 @@ public class CallsDashboardPage extends FinancialReportPage {
     // ✅ Selects a month (yyyy-MM-01, "" = Select Month) and generates the report; returns the message on the page ("" = none)
     public String generate(String month) {
         waitForPage();
+        if (!Boolean.TRUE.equals(js().executeScript("var e=document.getElementById('month_filter'); e.value=arguments[0]; return e.selectedIndex>=0;", month))) throw new IllegalArgumentException("Month " + month + " is not in the list");
         js().executeScript("document.getElementById('month_filter').value=arguments[0]; window.qaOld=true; document.getElementById('btn_submit').click();", month);
         try { new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20)).until(d -> { try { return Boolean.TRUE.equals(js().executeScript("return window.qaOld!==true;")); } catch (Exception e) { return false; } }); }
         catch (org.openqa.selenium.TimeoutException e) { System.out.println("   the page was not reloaded"); }

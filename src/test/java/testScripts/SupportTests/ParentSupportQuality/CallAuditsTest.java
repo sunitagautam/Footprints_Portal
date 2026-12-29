@@ -156,11 +156,13 @@ public class CallAuditsTest extends ParentSupportQualityBaseTest {
     @Test(priority = 6, description = "CA_SC_002_TC_004 — Verify the Audit Type filter functionality.")
     public void sc002_tc004_auditType() {
         SoftAssert a = new SoftAssert();
-        for (String type : new String[]{"Post-Audit", "Pre-Audit"}) {
-            List<Map<String, String>> rows = load(FROM, "", () -> page.selectValue(AUDIT_TYPE, type));
+        for (String v : new String[]{"Post", "Pre"}) {
+            String type = v + "-Audit"; // value "Post" has the text "Post-Audit"
+            List<Map<String, String>> rows = load(FROM, "", () -> page.selectValue(AUDIT_TYPE, v));
             log(type + ": " + rows.size() + " rows, types " + values(rows, "Audit Type") + ", sent to the API: " + page.getAppliedFilter("audit_type"));
             a.assertTrue(rows.stream().allMatch(r -> r.get("Audit Type").equals(type)), "❌ Audit Type " + type + " lists " + values(rows, "Audit Type"));
-            a.assertEquals(page.getAppliedFilter("audit_type"), type, "❌ Audit Type is not applied");
+            a.assertEquals(page.getAppliedFilter("audit_type"), v, "❌ Audit Type is not applied");
+            if (v.equals("Post")) a.assertFalse(rows.isEmpty(), "❌ No Post-Audit is listed");
         }
         a.assertAll();
     }

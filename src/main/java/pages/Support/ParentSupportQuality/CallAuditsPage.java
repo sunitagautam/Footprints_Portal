@@ -50,6 +50,13 @@ public class CallAuditsPage extends FinancialReportPage {
     }
 
     // ✅ Search and wait for the reload
+    // ✅ A value that is not in the list would leave the filter blank without an error, so check it
+    @Override public void selectValue(String name, String value) {
+        super.selectValue(name, value);
+        Object now = js().executeScript("var e=document.getElementById(arguments[0])||document.getElementsByName(arguments[0])[0]; return e.selectedIndex<0?null:e.value;", name);
+        if (!value.equals(now)) throw new IllegalArgumentException("\"" + value + "\" is not in the list " + name);
+    }
+
     public void search() { submitAndWait("#filter_submit_btn"); if (!isPageLoaded()) throw new IllegalStateException("The listing did not load"); }
 
     protected void submitAndWait(String css) {
