@@ -6021,9 +6021,9 @@ TC_Parent_Support_Quality.xlsx` (114 TCs, QueryLogs Q1–Q22; builder `_builder_
 - **Users:** Jaydeep Kar (right Parent_Support_Quality_Lead) opens all 4 screens but has no Initiate Re-Audit icon; Rakesh (also
   Parent_Support_Quality_Evaluator) has it. Aijaz Ahmed has no right. The Auditor list and the Auditor column know only Kapil Gupta and the
   logged-in user, so the column is blank for Rakesh.
-- **All 4 screens are automated (2026-12-28): 114 TCs, 113 tests, 25 bugs (1 High, 13 Medium, 11 Low).**
+- **All 4 screens are automated (2026-12-28): 114 TCs, 113 tests, 20 bugs (1 High, 11 Medium, 8 Low).**
 
-### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 24 pass, 7 fail (bugs), 5 skipped
+### Parent Support Call Audits (CA) — automated 2026-12-28: 36 tests (37 TCs), last full run 25 pass, 5 fail (bugs), 6 skipped
 
 Files: `pages/Support/ParentSupportQuality/CallAuditsPage.java`, `testScripts/SupportTests/ParentSupportQuality/CallAuditsTest.java` +
 `ParentSupportQualityBaseTest.java` (switches user per test: `userFor()`), `ParentSupportCallAuditstestng.xml`; `CALL_AUDITS_URL`,
@@ -6032,19 +6032,23 @@ Files: `pages/Support/ParentSupportQuality/CallAuditsPage.java`, `testScripts/Su
 - **Bugs 1 and 2 CLOSED, not a bug (user, 2026-12-29: works on live). Do not report again.** The form looks the call up by `c_id` and UAT has no call
   records (`call_records?type=parent` = 0 calls), so it is blank there and sc004_tc003 / sc004_tc006 skip.
   **Calls cannot be recorded on the test environment (user, 2026-12-29):** never wait for new call data; the re-audit steps after Next and SC_004_TC_007 are
-  Blocked and can only be checked on live (by the user). 25 bugs to report.
+  Blocked and can only be checked on live (by the user). 20 bugs to report.
+- **Bug 27 CLOSED, not a bug (user, 2026-12-29):** the order of the dashboard parameters (C10, C11, C1 …) is accepted and no longer checked.
+- **Bugs 9 and 20 CLOSED, not a bug (user, 2026-12-29):** sorting durations by time is not implemented; the sorting tests no longer check the duration columns.
+- **Bugs 6 and 18 CLOSED, not a bug (user, 2026-12-29):** which right the audit forms need is not confirmed (QueryLogs Q2); the two tests skip. Do not report
+  a missing access right as a bug before the right of the screen is confirmed.
 - **Bug 4 CLOSED, not a bug (2026-12-29):** the Audit Type values are `Post` / `Pre`, the test set "Pre-Audit", so nothing was selected. `selectValue()` and
   `generate()` now fail when the value is not in the list. Bugs 8 and 24 were re-checked with real clicks and are real.
 - Medium: 3 Comparative View without parameters / NAN%, 5 Auditor blank per user,
-  6 audit form URL opens without the right. Low: 7 no message after Share Feedback Email (`highlights_data is not defined`), 8 Feedback Status
-  changes with the From date, 9 durations sort as text, 10 Quality Evaluator blank in the download, 11 spelling. 12 (Medium): May 2025 score 87.45% in the
+  Low: 7 no message after Share Feedback Email (`highlights_data is not defined`), 8 Feedback Status
+  changes with the From date, 10 Quality Evaluator blank in the download, 11 spelling. 12 (Medium): May 2025 score 87.45% in the
   listing vs 87.57% on the dashboard (two audits of 30-May-2025 stored as "90" without %). Not automated: SC_004_TC_007 (Blocked, no calls on test).
 - Skipped: SC_004_TC_001 (Ticket Details shows Status ERROR). Email View has no emails at all on UAT.
 - **Used up:** all pending call feedback was shared (Shefali Sharma, Rakshita Singh, Ayesha Khan), so SC_005_TC_003 / TC_004 now skip.
   Audit 702 has a "QA Auto feedback" text; the test never overwrites someone else's feedback.
 - The page scripts load late (Rocket Loader): wait for `__cfRLUnblockHandlers` and the form validator before clicking, or the form posts natively.
 
-### Parent Support Transaction Audits (TA) — automated 2026-12-28: 36 tests (36 TCs), 24 pass, 10 fail (bugs), 2 skipped
+### Parent Support Transaction Audits (TA) — automated 2026-12-28: 36 tests (36 TCs), 25 pass, 8 fail (bugs), 3 skipped
 
 Files: `TransactionAuditsPage.java` (extends `CallAuditsPage`), `TransactionAuditsTest.java`, `ParentSupportTransactionAuditstestng.xml`;
 `TRANSACTION_AUDITS_URL`, `Navigations.goToTransactionAudits()`.
@@ -6058,10 +6062,10 @@ Files: `TransactionAuditsPage.java` (extends `CallAuditsPage`), `TransactionAudi
   16497) as "Jancy Rani.S" on the form and in the feedback (Bug 14), so the email is for that user. `-DtaAudit=<ticket>` re-checks an audit of the
   same day without saving a new one.
 - Bugs 13–21: 13 High (script in the remarks is executed on the form and the feedback summary). Medium: 14 agent name differs / blank, 15 View Audit
-  Form "Invalid Survey Key", 16 stages missing in the filter, 17 Auditor blank per user, 18 form opens without the right, 19 audit saved for a ticket
-  that does not exist. Low: 20 duration sorts as text, 21 Quality Evaluator blank in the download.
+  Form "Invalid Survey Key", 16 stages missing in the filter, 17 Auditor blank per user, 19 audit saved for a ticket
+  that does not exist. Low: 21 Quality Evaluator blank in the download.
 
-### Support Quality Dashboard - Calls (CD) — automated 2026-12-28: 21 tests (21 TCs), 14 pass, 7 fail (bugs)
+### Support Quality Dashboard - Calls (CD) — automated 2026-12-28: 21 tests (21 TCs), 15 pass, 6 fail (bugs)
 
 Files: `CallsDashboardPage.java`, `CallsDashboardTest.java`, `SupportQualityDashboardCallstestng.xml`; `CALLS_QUALITY_DASHBOARD_URL`,
 `Navigations.goToCallsQualityDashboard()`; `readCsv()` in `ParentSupportQualityBaseTest`. Read-only.
@@ -6071,14 +6075,14 @@ Files: `CallsDashboardPage.java`, `CallsDashboardTest.java`, `SupportQualityDash
 - Charts are ECharts 2 on canvas: read with `require('echarts').getInstanceById(<_echarts_instance_>)`; the icons need a real click at a position.
   Save shows a preview, a click on it downloads ECharts.png. Chrome blocks several downloads from one script, so Download Data uses real clicks.
 - Popup pages refuse with "Access denied", normal pages with "Sorry! You are not authorise to access this screen."
-- Bugs 22–27: Medium: 22 agent with 0% missing (Nov 2024), 23 auditor sections incomplete (Nov / Dec 2024). Low: 24 no message without a month,
-  25 Chinese text and 100% for 0 defects, 26 two files with the name Defect_Pareto_report, 27 parameters sorted as text. Bug 12 also shows here.
+- Bugs 22–26: Medium: 22 agent with 0% missing (Nov 2024), 23 auditor sections incomplete (Nov / Dec 2024). Low: 24 no message without a month,
+  25 Chinese text and 100% for 0 defects, 26 two files with the name Defect_Pareto_report. Bug 12 also shows here.
 
-### Support Quality Dashboard - Transactions (TD) — automated 2026-12-28: 20 tests (20 TCs), 14 pass, 6 fail (bugs)
+### Support Quality Dashboard - Transactions (TD) — automated 2026-12-28: 20 tests (20 TCs), 15 pass, 5 fail (bugs)
 
 Files: `TransactionsDashboardPage.java` (extends `CallsDashboardPage`), `TransactionsDashboardTest.java`,
 `SupportQualityDashboardTransactionstestng.xml`; `Navigations.goToTransactionsQualityDashboard()`. Read-only.
 
 - Same page as the Calls dashboard without Inbound/Outbound Audit; parameters S1–S18 (8 fatal, 10 non-fatal). Empty month for tests: Jan 2026.
 - The month list starts with Nov 2024, although transaction audits exist from Mar 2024.
-- Bug 28 (Medium): target 80% in the Total row, 90% for every agent. Bugs 23–27 of the Calls dashboard are here too.
+- Bug 28 (Medium): target 80% in the Total row, 90% for every agent. Bugs 23–26 of the Calls dashboard are here too.
