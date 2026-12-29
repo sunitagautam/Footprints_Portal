@@ -329,7 +329,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
 
     @Test(priority = 22, description = "TA_SC_004_TC_003 — Verify the View Audit Form functionality.")
     public void sc004_tc003_viewForm() {
-        List<Map<String, String>> may = load(MAY1, MAY31, null);
+        List<Map<String, String>> may = load("2026-11-01", "", null); // old audits have incomplete data on UAT (they open on live)
         List<String[]> pick = new ArrayList<>();
         for (int i : new int[]{0, may.size() / 2, may.size() - 1}) pick.add(new String[]{may.get(i).get(TICKET), may.get(i).get("Score"), page.getRowLink(may.get(i).get(TICKET), "support_transaction_audit_details")});
         SoftAssert a = new SoftAssert();
@@ -573,6 +573,7 @@ public class TransactionAuditsTest extends ParentSupportQualityBaseTest {
 
     @Test(priority = 51, description = "TA_SC_006_TC_002 — Verify the access right of the audit form.")
     public void sc006_tc002_auditFormNoRight() throws Exception {
-        if (!refused("support_transaction_audit_details?t_id=MzEwOTYz&viewFlag=1")) throw new SkipException("The form opens; the access right of this screen is not confirmed (QueryLogs Q2)");
+        Assert.assertFalse(refused("support_transaction_audit_details?t_id=MzEwOTYz&viewFlag=1"), "❌ The audit form is refused; it opens without the right by design");
+        Assert.assertTrue(bodyText().contains("Support Transaction Audit Details"), "❌ The audit form is not displayed");
     }
 }
